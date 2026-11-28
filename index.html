@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Relatório de Campo</title>
-<meta name="theme-color" content="#0F766E">
+<title>OmniField · Relatório de Campo</title>
+<meta name="theme-color" content="#0B3B60">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Relatório">
+<meta name="apple-mobile-web-app-title" content="OmniField">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#F6F7F9; --surface:#FFFFFF; --surface2:#F1F5F9; --text:#0F172A; --muted:#64748B; --line:#E2E8F0;
-  --accent:#0F766E; --accent-2:#115E59; --accent-ink:#FFFFFF; --accent-text:#0F766E; --accent-soft:#F0FDFA;
-  --ok:#059669; --ok-soft:#ECFDF5; --bad:#E11D48; --bad-soft:#FFF1F2; --warn:#D97706; --warn-soft:#FFFBEB; --dim:#94A3B8;
+  --bg:#F8FAFC; --surface:#FFFFFF; --surface2:#F1F5F9; --text:#0F172A; --muted:#64748B; --line:#E2E8F0; --cyan:#00BCD4;
+  --accent:#0B3B60; --accent-2:#082C48; --accent-ink:#FFFFFF; --accent-text:#0A6E8A; --accent-soft:#E0F7FA;
+  --ok:#10B981; --ok-soft:#ECFDF5; --bad:#EF4444; --bad-soft:#FEF2F2; --warn:#F59E0B; --warn-soft:#FFFBEB; --dim:#94A3B8;
   --shadow:0 1px 2px rgba(15,23,42,.06),0 1px 1px rgba(15,23,42,.03);
   color-scheme:light; box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
@@ -24,14 +24,14 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0A0F1C; --surface:#111A2E; --surface2:#1A2540; --text:#E6ECF5; --muted:#8C9AB3; --line:#22304D;
-    --accent:#0D9488; --accent-2:#0F766E; --accent-text:#5EEAD4; --accent-soft:#0F2E2B;
+    --accent:#0E5A8A; --accent-2:#0B3B60; --accent-text:#67E8F9; --accent-soft:#0B2A36;
     --ok:#34C46E; --ok-soft:#143022; --bad:#FF5A7A; --bad-soft:#3A1720; --warn:#F2A33A; --warn-soft:#3A2A12; --dim:#6B778A;
     --shadow:none; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0A0F1C; --surface:#111A2E; --surface2:#1A2540; --text:#E6ECF5; --muted:#8C9AB3; --line:#22304D;
-  --accent:#0D9488; --accent-2:#0F766E; --accent-text:#5EEAD4; --accent-soft:#0F2E2B;
+  --accent:#0E5A8A; --accent-2:#0B3B60; --accent-text:#67E8F9; --accent-soft:#0B2A36;
   --ok:#34C46E; --ok-soft:#143022; --bad:#FF5A7A; --bad-soft:#3A1720; --warn:#F2A33A; --warn-soft:#3A2A12; --dim:#6B778A;
   --shadow:none; color-scheme:dark;
 }
@@ -181,7 +181,7 @@ main{padding:12px 16px 120px;max-width:760px;margin:0 auto}
 .tab svg{width:22px;height:22px}
 .tab[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text);font-weight:700}
 .fab-float{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;width:58px;height:58px;border-radius:50%;
-  background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(15,118,110,.35)}
+  background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(11,59,96,.35)}
 .fab-float svg{width:26px;height:26px}
 .fab-float:active{transform:scale(.95)}
 
@@ -195,7 +195,7 @@ main{padding:12px 16px 120px;max-width:760px;margin:0 auto}
 .text-btn svg{width:19px;height:19px}
 .text-btn:disabled{color:var(--dim)}
 .fab{width:62px;height:62px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;
-  margin-top:-30px;box-shadow:0 8px 20px rgba(15,118,110,.35);border:4px solid var(--surface)}
+  margin-top:-30px;box-shadow:0 8px 20px rgba(11,59,96,.35);border:4px solid var(--surface)}
 .fab svg{width:27px;height:27px}
 .fab:active{transform:scale(.96)}
 
@@ -368,6 +368,19 @@ label.lb,.lb{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:
 .mbadge,.mtxt b,.obrow b{font-family:ui-monospace,"JetBrains Mono",monospace}
 .btn{border-radius:14px}.btn.ghost{border-color:#CBD5E1}
 .comrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.comrow b.c-ok{color:var(--ok)}.comrow b.c-bad{color:var(--bad)}
+.omni{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;flex:none}.omni svg{width:30px;height:30px}
+.tseg button[aria-pressed="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"],.eqtabs button[aria-pressed="true"],.obpavs button[aria-pressed="true"],.apphdr-nav button[aria-current="page"]{background:var(--cyan);border-color:var(--cyan);color:#0B3B60}
+.obpavs button[aria-pressed="true"] i{background:rgba(11,59,96,.15);color:#0B3B60}
+.obbtn-g{background:#0B3B60}.obbtn-d{background:#00BCD4;color:#0B3B60}
+.clilogo{height:34px;max-width:90px;object-fit:contain;flex:none}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.mhead b{font-family:ui-monospace,monospace;font-size:15px}.remed{font-size:11.5px;font-weight:800;color:#B45309;background:var(--warn-soft);border-radius:8px;padding:2px 8px}
+.lqwrap{overflow-x:auto;padding:0 8px 4px}.lqt{width:100%;border-collapse:collapse;min-width:0;table-layout:auto}
+.lqt .mbadge{min-width:40px;height:26px;font-size:10.5px}.lqt tr:not(.lq-amb) td:last-child{text-align:right;white-space:nowrap}
+.lqt th{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 4px;border-bottom:2px solid var(--line)}
+.lqt td{padding:4px;border-bottom:1px solid var(--line);vertical-align:middle}.lqt tr.lq-amb td{font-weight:800;font-size:12.5px;color:var(--accent-text);padding-top:12px;border-bottom:0}
+.lq{width:100%;min-width:54px;height:40px;border:1px solid #CBD5E1;border-radius:9px;padding:0 8px;font:600 14.5px ui-monospace,monospace;background:#F8FAFC;color:var(--text)}
+.lq:focus{outline:2px solid var(--cyan);background:#fff}.lq-tag{min-width:84px}
+.lqadd{display:flex;gap:6px;padding:10px 12px 14px}.lqadd select{flex:1;min-width:0;height:42px}.lqadd .btn{min-height:42px;flex:none}
 .hidden{display:none!important}
 .ptitle{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin:0 0 12px}
 .tseg{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
@@ -386,7 +399,7 @@ label.lb,.lb{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:
 .sk{position:fixed;inset:0;z-index:15;background:#0B0D10;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .sk-top{display:flex;align-items:center;justify-content:space-between;padding:8px 10px}
 .sk-top button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;color:#fff}
-.sk-top .sk-save{background:#0F766E}
+.sk-top .sk-save{background:#0B3B60}
 .sk-stage{flex:1;min-height:0;display:grid;place-items:center;padding:6px}
 .sk-stage canvas{touch-action:none;border-radius:6px}
 .sk-tools{padding:8px 10px 10px;display:grid;gap:8px}
@@ -506,10 +519,15 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 25, APP_DATE = '26/11/2026';
+const APP_VERSION = 35, APP_DATE = '28/11/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
-const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
+const put = async (n, v) => { if (n === 'items' && v?.id && /^vaz_\d+_(ins|ret|exa|ext)_\d+$/.test(v.step || '')) {
+  const old = await get(n, v.id), f = old?.fields || {}, next = v.fields || {};
+  if (f.v != null && String(f.v).trim() && String(f.v) !== String(next.v ?? '')) {
+    v.tabHistory = [...(old.tabHistory || []), {at: old.updatedAt || Date.now(), v:f.v, proj:f.proj ?? '', inst:f.inst ?? ''}].slice(-30);
+  }
+} if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
 async function putMany(n, arr){ if (SYNCED.includes(n)) arr.forEach(v => { v.mt = v.mt || Date.now(); }); await rawPutMany(n, arr); cloudPush(n, arr); }
 async function rawPutMany(n, arr){
   const d = await idb();
@@ -680,6 +698,7 @@ async function render(){
     else if (view.name === 'guide') await renderGuide();
     else if (view.name === 'fill') await renderFill();
     else if (view.name === 'obra') await renderObra();
+    else if (view.name === 'lanc') await renderLanc();
     setSaveState();
   } catch (e) {
     console.error(e);
@@ -688,8 +707,8 @@ async function render(){
 }
 function tabsHtml(active){
   const t = [['obra', 'Obra', I.grid], ['folder', 'Pastas', I.folderO], ['pend', 'Pendências', I.flag], ['more', 'Ajustes', I.more]];
-  return `<header class="apphdr"><div class="apphdr-in"><span class="rcbadge">RC<small>v${APP_VERSION}</small></span>
-    <div class="apphdr-t"><small>OBRA EM CAMPO</small><b>${({folder:'Pastas', pend:'Pendências', more:'Ajustes', home:'Início'})[active] || ''}</b></div>
+  return `<header class="apphdr"><div class="apphdr-in">${OMNI_MARK}
+    <div class="apphdr-t"><small>OMNIFIELD · ALL-IN-ONE FIELD ENGINEERING</small><b>${({folder:'Pastas', pend:'Pendências', more:'Ajustes', home:'Início'})[active] || ''}</b></div>
     <nav class="apphdr-nav">${t.map(([k, l, ic]) => `<button data-act="${k === 'obra' ? 'go-obra' : 'tab'}" data-tab="${k}" aria-current="${k === active ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav></div></header>`;
 }
 const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
@@ -841,6 +860,7 @@ async function renderMore(){
     <div class="ltitle"><div><h1>Mais</h1><p>Configurações e cópias de segurança</p></div></div>
     <div class="group">${row('company', I.case, 'Empresas e dados do relatório', 'Nome, logo, endereço, assinaturas e marca d’água de cada empresa', 'blue')}
       ${row('template', I.sheet, 'Baixar planilha modelo', 'Exemplo de colunas para importar')}</div>
+    ${accountPlanHtml()}
     <div class="sec"><h2>Aplicativo</h2></div>
     <div class="group">${row('version', I.save, 'Versão ' + APP_VERSION, 'Atualizada em ' + APP_DATE + ' · toque para verificar', 'blue')}
       ${row('grilles', I.sheet, 'Grelhas e difusores', 'Fórmulas dos fabricantes para a calculadora de vazão')}
@@ -854,7 +874,7 @@ async function renderMore(){
     <div class="sec"><h2>Backup</h2></div>
     <div class="group">${row('backup', I.save, 'Fazer backup de tudo', 'Salva pastas, relatórios e fotos num arquivo')}
       ${row('restore', I.upload, 'Restaurar backup', 'Traz os dados de outro aparelho')}</div>
-    <p class="hint" style="padding:0 4px">Os dados ficam guardados só neste aparelho. Faça backup com frequência.</p>
+    <p class="hint" style="padding:0 4px">Os dados locais podem ser sincronizados quando a nuvem está conectada. Faça backup com frequência.</p>
   </main>
   ${tabsHtml('more')}`;
 }
@@ -1421,6 +1441,7 @@ async function cloudBoot(){
     if (user) { cloud.on = true; cloud.email = user.email || cloud.email; startListeners(); pumpBlobs(); }
     else cloudOff();
     updateChip();
+    if (view.name === 'more') render();
   });
 }
 
@@ -1497,7 +1518,7 @@ function vazLabel(p, it){
   const v = vazParse(it.step);
   if (!v) return it.title;
   const pin = (it.fields?.pin ? it.fields.pin + ' · ' : '') + (it.fields?.tag ? it.fields.tag + ' · ' : '');
-  return pin + (`${p?.vazAmb?.[v.g] || 'Ambiente ' + v.g} · ${VZT[v.t] || it.fields?.tipo || ''} ${v.t ? v.n : ''}`.trim() + (it.fields?.term ? ' · ' + it.fields.term : '') + (it.fields?.local ? ' · ' + it.fields.local : ''));
+  return pin + (`${p?.vazAmb?.[v.g] || 'Ambiente ' + v.g} · ${VZT[v.t] || it.fields?.tipo || ''} ${v.t ? v.n : ''}`.trim() + (it.fields?.term ? ' · ' + it.fields.term : '') + (it.fields?.local ? ' · ' + it.fields.local : '') + (it.fields?.remed ? ' (medir de novo)' : ''));
 }
 const ST_LABEL = {none:'Não iniciado', partial:'Registro parcial', filled:'Preenchido', na:'Não se aplica'};
 const RES_LABEL = {ok:'Conforme', anomalia:'Não conforme', none:'Não avaliado'};
@@ -1988,6 +2009,15 @@ async function openPlantMap(pid, opts = {}){
     tx = (r.width - natW * scale) / 2; ty = (r.height - natH * scale) / 2;
     applyTf();
   };
+  const focusPins = points => {
+    if (!points.length) return;
+    const r = wrap.getBoundingClientRect();
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const fit = Math.min(r.width / natW, r.height / natH);
+    scale = Math.min(8, fit * 4, r.width * .65 / Math.max(1,(x1-x0)*natW), r.height * .65 / Math.max(1,(y1-y0)*natH));
+    tx = r.width / 2 - (x0+x1)/2 * natW * scale; ty = r.height / 2 - (y0+y1)/2 * natH * scale; applyTf();
+  };
   const zoomAt = (factor, cx, cy) => {
     const r = wrap.getBoundingClientRect(), px = cx ?? r.width / 2, py = cy ?? r.height / 2;
     const ns = Math.min(8, Math.max(0.2, scale * factor)), k = ns / scale;
@@ -2011,7 +2041,7 @@ async function openPlantMap(pid, opts = {}){
       ...projectPins(curProj()).filter(x => x.plantId === curPlant.id).map(x => ({...x, _src:'proj'}))
     ].filter(x => layer === 'all' || (layer === 'pend' ? x.t === 'pend' : x.t !== 'pend'));
     pinsEl.innerHTML = allPins.map((pin, idx) => {
-      const lbl = pin.label || pin.code || String(idx + 1);
+      const lbl = allItems.find(i => i.projectId === pin.pid && i.step === pin.key)?.fields?.tag || pin.label || pin.code || String(idx + 1);
       const pm = pin.key ? pinMeas(allItems.find(i => i.projectId === pin.pid && i.step === pin.key)) : {v: null, lvl: 'none'};
       const cls = (pin.t || '') + (pm.lvl !== 'none' ? ' st-' + pm.lvl : '') + (pin.t === 'pend' ? ' pd-' + pendLvl(allItems.find(i => i.id === pin.itemId)?.fields) : '');
       return `<button type="button" class="map-pin ${cls} ${pin.id === selPinId ? 'sel' : ''}" data-pin="${pin.id}" style="left:${pin.x * 100}%;top:${pin.y * 100}%">${esc(lbl)}${pm.v !== null ? `<small>${fmtN(pm.v, 0)} m³/h${pm.d !== null ? ' · ' + (pm.d > 0 ? '+' : '') + pm.d.toFixed(1).replace('.', ',') + '%' : ''}</small>` : ''}</button>`;
@@ -2025,7 +2055,9 @@ async function openPlantMap(pid, opts = {}){
       actEl.innerHTML = `<button class="btn primary" data-k="close-poly" ${polyDraft.length < 3 ? 'disabled' : ''}>Fechar área</button>
         <button class="btn ghost" data-k="clear-poly">Limpar cantos</button>`;
     } else if (sel) {
-      hintEl.textContent = `${sel.label || 'Ponto'} · ${VZT[sel.t] || sel.note || 'Ponto marcado'}`;
+      const it = allItems.find(i => i.projectId === sel.pid && i.step === sel.key), f = it?.fields || {}, pm = pinMeas(it);
+      const eq = folderEqs.find(x => x.id === sel.pid), amb = eq?.vazAmb?.[vazParse(sel.key)?.g];
+      hintEl.textContent = [f.tag || sel.label || 'Ponto', eq?.name, amb, sel.key ? `Projeto: ${f.proj ?? '—'} m³/h · Medido: ${pm.v === null ? '—' : fmtN(pm.v, 1)} m³/h · Desvio: ${pm.d === null ? '—' : pm.d.toFixed(1) + '%'} · ${({ok:'Conforme',warn:'Fora da tolerância',bad:'Fora da tolerância',none:'Não avaliado'})[pm.lvl]}` : (VZT[sel.t] || sel.note)].filter(Boolean).join(' · ');
       actEl.innerHTML = `${sel.key ? `<button class="btn primary" data-k="open-vaz-pin">Abrir medição</button>` : (sel.itemId ? `<button class="btn primary" data-k="open-pin-item">Abrir item</button>` : '')}
         <button class="btn ghost" data-k="del-pin" style="color:#FF6B5B">Excluir ponto</button>`;
     } else if (mode === 'fill') {
@@ -2174,7 +2206,7 @@ async function openPlantMap(pid, opts = {}){
     if (ptrs.size < 2) pinchStart = null;
     if (wasDrag) {
       dragPin = null;
-      if (moved) { await put('photos', curPlant); await put('projects', curProj()); }
+      if (moved) { await put('photos', curPlant); await put('projects', curProj()); } else if (mode === 'move') { focusPins([wasDrag.pin]); }
       return;
     }
     if (moved || ptrs.size > 0 || e.target.closest('.map-hud') || e.target.closest('.map-leg')) return;
@@ -2241,7 +2273,7 @@ async function openPlantMap(pid, opts = {}){
   $('#mp-eq', ov)?.addEventListener('change', async e => {
     activePid = e.target.value;
     items = (await byIdx('items', 'projectId', activePid)).sort(byOrder);
-    redrawAreas(); renderPins();
+    redrawAreas(); renderPins(); focusPins(plantPins().filter(x => x.pid === activePid));
   });
 
   ov.addEventListener('click', async e => {
@@ -2296,7 +2328,7 @@ async function openPlantMap(pid, opts = {}){
       const pin = plantPins().find(x => x.id === selPinId);
       if (pin?.key) {
         const vz = vazParse(pin.key);
-        const p = curProj(), its = await byIdx('items', 'projectId', p.id);
+        const p = folderEqs.find(x => x.id === pin.pid) || curProj(), its = await byIdx('items', 'projectId', p.id);
         const st = guideSteps(its, p);
         const stepIdx = st.findIndex(s => s.key === 'vaz_' + vz.g);
         closeMap();
@@ -2322,6 +2354,7 @@ async function openPlantMap(pid, opts = {}){
   });
 
   await loadPlant(curPlant);
+  if (!placeKey && !placePend && !placingItemId) focusPins(plantPins().filter(x => selPinId ? x.id === selPinId : x.pid === activePid));
 }
 
 
@@ -2336,20 +2369,16 @@ async function renderVazGroup(p, items, st, i, s){
     for (let n = 1; n <= cnt; n++) {
       const key = `vaz_${g}_${t}_${n}`, it = mem.find(m => m.step === key), fl = it?.fields || {};
       const phs = it ? (await Promise.all((it.photoIds || []).map(id => get('photos', id)))).filter(Boolean) : [], ref = `data-key="${key}"`;
-      html += `<div class="panel">${cnt > 1 ? `<span class="lb">${esc(fl.local || 'Medição ' + n)} · <span class="st-${stepState(it)}">${ST_LABEL[stepState(it)]}</span></span>` : `<span class="lb st-${stepState(it)}">${ST_LABEL[stepState(it)]}</span>`}
-        <div class="two"><div class="field"><label class="lb">TAG do terminal <span style="font-weight:400;color:var(--muted)">opcional</span></label><input class="inp gf" ${ref} data-k="tag" value="${esc(fl.tag || '')}" placeholder="Ex.: DIF-1501"></div>
-        <div class="field" style="display:flex;align-items:flex-end"><button class="btn ghost block" data-act="clone-meas" ${ref}>⧉ Clonar +1</button></div></div>
-        <div class="field"><span class="lb">Tipo de terminal</span><div class="seg tseg">${TERMS.map(o => `<button data-act="gseg" ${ref} data-k="term" data-v="${o}" aria-pressed="${fl.term === o}">${o}</button>`).join('')}</div></div>
-        <div class="field"><label class="lb">Local do terminal <span style="font-weight:400;color:var(--muted)">opcional</span></label><input class="inp gf" ${ref} data-k="local" value="${esc(fl.local || '')}" placeholder="Ex.: difusor próximo à janela"></div>
-        <div class="field"><span class="lb">Método de medição</span><div class="seg tseg">${[['bal', 'Balômetro (m³/h direto)'], ['ane', 'Anemômetro (m/s × área)']].map(([k, l]) => `<button data-act="gseg" ${ref} data-k="met" data-v="${k}" aria-pressed="${(fl.met || 'bal') === k}">${l}</button>`).join('')}</div></div>
-        ${fl.met === 'ane' ? `<div class="field"><label class="lb">Velocidade média (m/s) <span style="font-weight:400;color:var(--muted)">ou registre nas fotos</span></label><input class="inp gf" ${ref} data-k="vel" inputmode="decimal" value="${esc(fl.vel || '')}" placeholder="Ex.: 2,55"></div>` : ''}
-        <div class="two"><div class="field"><label class="lb">Vazão de projeto (m³/h)</label><input class="inp gf" ${ref} data-k="proj" inputmode="decimal" value="${esc(fl.proj || '')}" placeholder="Pode preencher depois"></div>
-        <div class="field"><label class="lb">Vazão medida (m³/h)</label><input class="inp gf" ${ref} data-k="v" inputmode="decimal" value="${esc(fl.v || '')}" placeholder="Pode preencher depois"></div></div>
-        <div class="vdevrow"><span class="lb" style="margin:0">Desvio calculado</span>${devPill(fl.proj, fl.v, key)}
-          <button class="text-btn" data-act="pin-meas" ${ref}>📍 ${fl.pin ? 'Na planta (' + esc(fl.pin) + ')' : 'Marcar na planta'}</button></div>
-        <span class="lb">Fotos das leituras ${phs.length ? `(${phs.length})` : ''}</span>
+      const sst = stepState(it), ttl = fl.tag || (cnt > 1 ? (fl.local || VZT[t] + ' ' + n) : VZT[t] + ' ' + n), sub = [fl.term, fl.local, fl.met === 'ane' ? 'Anemômetro' : '', fl.inst].filter(Boolean).join(' · ');
+      html += `<div class="panel mpanel"><div class="mhead"><b>${esc(ttl)}</b>${fl.remed ? '<span class="remed">↻ Medir de novo</span>' : ''}<span class="lb st-${sst}" style="margin:0 0 0 auto">${ST_LABEL[sst]}</span>
+          <button class="icon-btn sm" data-act="meas-menu" ${ref} aria-label="Mais opções da medição">${I.more}</button></div>
+        ${sub ? `<p class="hint" style="margin:-2px 0 10px">${esc(sub)}</p>` : ''}
+        <div class="two"><div class="field"><label class="lb">Projeto (m³/h)</label><input class="inp gf" ${ref} data-k="proj" inputmode="decimal" value="${esc(fl.proj || '')}" placeholder="—"></div>
+        <div class="field"><label class="lb">Medido (m³/h)</label><input class="inp gf" ${ref} data-k="v" inputmode="decimal" value="${esc(fl.v || '')}" placeholder="—"></div></div>
+        ${fl.met === 'ane' ? `<div class="field"><label class="lb">Velocidade média (m/s)</label><input class="inp gf" ${ref} data-k="vel" inputmode="decimal" value="${esc(fl.vel || '')}" placeholder="Ex.: 2,55"></div>` : ''}
+        <div class="vdevrow"><span class="lb" style="margin:0">Desvio</span>${devPill(fl.proj, fl.v, key, fl.tol)}<button class="text-btn" data-act="pin-meas" ${ref}>📍 ${fl.pin ? 'Na planta (' + esc(fl.pin) + ')' : 'Marcar na planta'}</button></div>
         ${phs.length ? `<div class="gph">${phs.map(ph => `<div class="gphi"><img src="${phSrc(ph, true)}" alt="" data-act="phedit" data-id="${ph.id}"><span>${esc(phRead(ph) || 'Toque para registrar')}</span></div>`).join('')}</div>` : ''}
-        <div class="row"><button class="btn ghost" data-act="cam-step" ${ref}>${I.cam}Tirar foto</button><button class="btn ghost" data-act="gal-step" ${ref}>${I.img}Galeria</button></div></div>
+        <div class="row"><button class="btn ghost" data-act="cam-step" ${ref}>${I.cam}Foto</button><button class="btn ghost" data-act="gal-step" ${ref}>${I.img}Galeria</button></div></div>
         ${phs.length || fl.met === 'ane' ? await calcHtml(p, it, phs, key) : ''}`;
     }
     html += `<button class="btn ghost block" data-act="add-meas" data-g="${g}" data-t="${t}" style="margin-bottom:12px">${I.plus}Mais uma medição de ${VZT[t].toLowerCase()}</button></div>`;
@@ -2432,7 +2461,7 @@ async function makeReport(o){
     await downloadPhotos(o.ids).catch(() => 0);
     const {jsPDF} = window.jspdf; const doc = new jsPDF({unit:'mm', format:'a4', compress:true});
     const W = 210, H = 297, M = 14, CW = W - 2 * M;
-    const NAVY = [15, 39, 71], AMB = [245, 179, 1], MUT = [90, 101, 115], LN = [223, 227, 232], RED = [211, 58, 44], GRN = [31, 157, 87], ORG = [217, 119, 6], BLU = [29, 92, 255];
+    const NAVY = [11, 59, 96], AMB = [0, 188, 212], MUT = [90, 101, 115], LN = [223, 227, 232], RED = [211, 58, 44], GRN = [31, 157, 87], ORG = [217, 119, 6], BLU = [29, 92, 255];
     const eqs = await collectReport(o.ids), company = await getCompany(eqs[0]?.path[0]?.companyId), GR = await grilles();
     if (!eqs.length) { hideToast(); toast('Nenhum equipamento para incluir.'); return; }
     const img = async ph => { try { return ph.src || (ph.blob ? await blobToDataURL(ph.blob) : null) || ph.tsrc || null; } catch (e) { return ph.tsrc || null; } };
@@ -2643,7 +2672,7 @@ async function makeReport(o){
               const bx = M + 152, bw = 26; doc.setFillColor(238, 241, 244); doc.roundedRect(bx, y - 2.6, bw, 2.4, 1.2, 1.2, 'F'); const w = Math.min(Math.abs(d), 20) / 20 * bw / 2;
               doc.setFillColor(...c); doc.rect(d >= 0 ? bx + bw / 2 : bx + bw / 2 - w, y - 2.6, w, 2.4, 'F'); doc.setDrawColor(150); doc.line(bx + bw / 2, y - 3.4, bx + bw / 2, y + .6); }
             const rd = phOf(e, it).filter(q => q.rv).map(q => (q.note ? q.note + ': ' : '') + q.rv + ' ' + (q.ru || '')), gg = GR.find(x => x.id === f.grelha);
-            if (rd.length || gg) { T([gg ? 'Grelha: ' + gg.name + ' (Q = ' + gg.formula + ')' : '', rd.length ? 'Leituras: ' + rd.join(' · ') : ''].filter(Boolean).join('   '), M + 2, y + 5, {s:7.5, c:MUT, w: CW - 4, n:2}); y += 6; }
+            if (rd.length || gg || f.inst) { T([gg ? 'Grelha: ' + gg.name + ' (Q = ' + gg.formula + ')' : '', rd.length ? 'Leituras: ' + rd.join(' · ') : '', f.inst ? 'Instrumento: ' + f.inst : ''].filter(Boolean).join('   '), M + 2, y + 5, {s:7.5, c:MUT, w: CW - 4, n:2}); y += 6; }
             doc.setDrawColor(...LN); doc.line(M, y + 2.5, W - M, y + 2.5); y += 7; });
           y += 3;
         }
@@ -2808,6 +2837,18 @@ async function wmProcess(file){
 /* ---------- várias empresas (cada uma com dados separados) ---------- */
 const WS_ADMINS = ['batistaadrianorocha@gmail.com', 'adriano.batista@ferreiraneves.com.br'];
 const isWsAdmin = () => cloud.on && WS_ADMINS.includes((cloud.email || '').toLowerCase());
+/* Identificação visual do plano; não concede permissões no Firebase. */
+function accountPlan(){
+  const user = fb?.auth?.currentUser;
+  if (!user || !cloud.on || (user.email || '').toLowerCase() !== (cloud.email || '').toLowerCase()) return null;
+  return WS_ADMINS.includes((user.email || '').toLowerCase())
+    ? {name:'Enterprise', description:'Conta do desenvolvedor · acesso sem cobrança nesta fase'}
+    : {name:'Acesso atual', description:'Recursos existentes mantidos · planos comerciais ainda não implantados'};
+}
+function accountPlanHtml(){
+  const plan = accountPlan();
+  return plan ? `<div class="sec"><h2>Minha conta</h2></div><div class="group"><div class="lrow"><div class="main"><span class="ico blue">${I.case}</span><div class="txt"><div class="nm">Plano ${esc(plan.name)}</div><div class="mt">${esc(plan.description)}</div><div class="mt">${esc(cloud.email)}</div></div></div></div></div>` : '';
+}
 function wsList(){ try { return JSON.parse(localStorage.getItem('rc_ws') || '[]'); } catch (e) { return []; } }
 function wsSave(l){ try { localStorage.setItem('rc_ws', JSON.stringify(l)); } catch (e) {} }
 async function wsSheet(){
@@ -2907,22 +2948,24 @@ function eqTabs(p, active){
     <button data-act="${active === 'insp' ? 'noop' : 'guide'}" aria-pressed="${active === 'insp'}">Inspeção &amp; medições</button>
     <button data-act="map-tab" data-id="${p.id}" aria-pressed="false">Planta (mapa)</button></nav>`;
 }
-function devPill(proj, v, key){
-  const a = numVal(proj), m = numVal(v), b = m === null ? null : Math.abs(m), d = a && b !== null ? (b - a) / a * 100 : null;
-  const l = d === null ? 'none' : Math.abs(d) <= 10 ? 'ok' : Math.abs(d) <= 20 ? 'warn' : 'bad';
-  return `<span class="mdev d-${l}" data-dev="${key}">${d === null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + '%'}</span>`;
+function devPill(proj, v, key, tol){
+  const T = numVal(tol) || 10, a = numVal(proj), m = numVal(v), b = m === null ? null : Math.abs(m), d = a && b !== null ? (b - a) / a * 100 : null;
+  const l = d === null ? 'none' : Math.abs(d) <= T ? 'ok' : Math.abs(d) <= 2 * T ? 'warn' : 'bad';
+  return `<span class="mdev d-${l}" data-dev="${key}" data-tol="${T}">${d === null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + '%'}</span>`;
 }
+
 document.addEventListener('input', e => {
   const el = e.target; if (!el.classList.contains('gf') || !['proj', 'v'].includes(el.dataset.k) || !el.dataset.key) return;
   const k = el.dataset.key, q = n => document.querySelector(`.gf[data-key="${k}"][data-k="${n}"]`)?.value;
-  const pill = document.querySelector(`[data-dev="${k}"]`); if (pill) pill.outerHTML = devPill(q('proj'), q('v'), k);
+  const pill = document.querySelector(`[data-dev="${k}"]`); if (pill) pill.outerHTML = devPill(q('proj'), q('v'), k, pill.dataset.tol);
 });
 
 /* ---------- status da medição no mapa (desvio) ---------- */
 const ST_RGB = {ok:[22, 163, 74], warn:[217, 119, 6], bad:[225, 29, 72]};
 function pinMeas(it){
   const f = it?.fields || {}, a = numVal(f.proj), m = numVal(f.v), v = m === null ? null : Math.abs(m), d = a && v !== null ? (v - a) / a * 100 : null;
-  return {v, d, lvl: d === null ? 'none' : Math.abs(d) <= 10 ? 'ok' : Math.abs(d) <= 20 ? 'warn' : 'bad'};
+  const T = numVal(f.tol) || 10;
+  return {v, d, lvl: d === null ? 'none' : Math.abs(d) <= T ? 'ok' : Math.abs(d) <= 2 * T ? 'warn' : 'bad'};
 }
 
 /* ---------- TAB: tipo de terminal e efeito cascata (pressurização) ---------- */
@@ -3011,7 +3054,7 @@ async function dailySheet(ids, title){
 const PEND_CRIT = [['Urgente', 'Crítica'], ['Alta', 'Moderada'], ['Normal', 'Observação']];
 const PRIO_LABEL = {Urgente:'Crítica', Alta:'Moderada', Normal:'Observação'};
 const DISCS = ['HVAC / Dutos', 'Automação', 'Elétrica', 'Hidráulica', 'Civil / Forro'];
-const PEND_CHIPS = ['Falta registro de balanceamento', 'Isolamento danificado', 'Acesso obstruído pelo forro', 'Sem alimentação elétrica', 'Ruído / vibração excessiva', 'Dreno obstruído', 'Falta identificação / TAG'];
+const PEND_CHIPS = ['Falta registro de balanceamento', 'Isolamento danificado', 'Acesso obstruído pelo forro', 'Sem alimentação elétrica', 'Ruído / vibração excessiva', 'Dreno obstruído', 'Falta identificação / TAG', 'Forro da área técnica em instalação', 'IHM não instalada', 'Porta da área técnica não instalada', 'Relatório sem croqui / projeto'];
 function pavShort(n){ const u = (n || '').toUpperCase(), d = (u.match(/\d+/) || [''])[0];
   if (/SUB|\bSS\b/.test(u)) return (d || '1') + 'SS'; if (/T[ÉE]RREO/.test(u)) return 'T'; if (/COB/.test(u)) return 'COB'; if (d) return d + 'P';
   return u.normalize('NFD').replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'G'; }
@@ -3056,7 +3099,7 @@ async function renderObra(){
   const ids = await folderProjectIds(pav.id), projects = (await Promise.all(ids.map(id => get('projects', id)))).filter(Boolean).sort(byName);
   const items = (await Promise.all(ids.map(id => byIdx('items', 'projectId', id)))).flat();
   const counts = {}; for (const pv of pavs) counts[pv.id] = (await folderProjectIds(pv.id)).length;
-  const meas = items.filter(i => { const v = vazParse(i.step); return (v && v.t) || (i.step || '').startsWith('hid_'); }).map(i => ({i, ...pinMeas(i)}));
+  const meas = items.filter(i => { const v = vazParse(i.step); return (v && v.t); }).map(i => ({i, ...pinMeas(i)}));
   const withDev = meas.filter(m => m.d !== null), okN = withDev.filter(m => m.lvl === 'ok').length;
   const pends = items.filter(i => i.kind === 'pend'), abertas = pends.filter(i => i.fields?.st !== 'sanada');
   const plants = await plantsUp(pav.id), pl = plants.find(x => x.projectId === 'folder:' + pav.id) || plants[0];
@@ -3078,16 +3121,17 @@ async function renderObra(){
         ${mem.map(i => { const m = pinMeas(i), f = i.fields || {}; return `<button class="obrow" data-act="mopen" data-id="${i.id}"><span><b>${esc(f.tag || f.pin || VZT[vazParse(i.step).t] + ' ' + vazParse(i.step).n)}</b><small>${esc([f.term, f.local].filter(Boolean).join(' · ') || VZT[vazParse(i.step).t])}</small><small>Proj: ${esc(f.proj || '—')} m³/h · Med: ${m.v !== null ? fmtN(m.v, 0) : '—'} m³/h</small></span><span class="mdev d-${m.lvl}">${fmtDv(m.d)} ${m.lvl === 'ok' ? 'OK' : m.lvl === 'warn' ? 'Ajuste' : m.lvl === 'bad' ? 'Fora' : ''}</span></button>`; }).join('')}</div>`; }); }).join('');
   const title = path.map(f => f.name).join(' · ');
   app.innerHTML = `
-  <header class="obtop"><span class="rcbadge">RC<small>v${APP_VERSION}</small></span>
-    <div class="obtop-t"><small>OBRA EM CAMPO <span class="offok">● Offline pronto</span></small>
+  <header class="obtop">${OMNI_MARK}
+    <div class="obtop-t"><small>OMNIFIELD <span class="offok">● Offline pronto</span></small>
       <select class="obsel" aria-label="Escolher obra">${(await obrasList()).map(o => `<option value="${o.id}" ${o.id === obra.id ? 'selected' : ''}>${esc(o.cli ? o.name + ' · ' + o.cli : o.name)}</option>`).join('')}</select></div>
+    ${path[0]?.logo?.d ? `<img class="clilogo" src="${path[0].logo.d}" alt="Logo do cliente">` : ''}
     <button class="btn obbtn-g" data-act="ob-daily" data-t="${esc(obra.name + ' · ' + pav.name)}">${I.text}<span>Resumo do Dia</span></button>
     <button class="btn obbtn-d" data-act="ob-pdf">${I.pdf}<span>Emitir PDF</span></button>
     <button class="icon-btn obmenu" data-act="ob-nav" aria-label="Menu">${I.more}</button></header>
   <nav class="obpavs"><span>PAVIMENTO:</span>${pavs.map(pv => `<button data-act="ob-pav" data-id="${pv.id}" aria-pressed="${pv.id === pav.id}">${esc(pv.name)} <i>${counts[pv.id]}</i></button>`).join('')}<button class="obaddpav" data-act="ob-addpav">+ Pavimento</button></nav>
   <main class="obmain">
     <div class="obhead"><div><h1>${esc(pav.name)}</h1><p>${esc(title)} · Critério TAB ±10%</p></div>
-      <div class="obstats"><span>TAB: <b>${okN}/${withDev.length}</b></span><span>Equipamentos: <b>${projects.length}</b></span><span>Pendências: <b class="bad">${abertas.length}</b></span></div></div>
+      <div class="obstats"><span>TAB conforme: <b>${okN}/${withDev.length}</b> · Medidos: <b>${meas.filter(m => m.v !== null).length}/${meas.length}</b></span><span>Equipamentos: <b>${projects.length}</b></span><span>Pendências: <b class="bad">${abertas.length}</b></span></div></div>
     <section class="obpanel">
       <div class="obbar"><div class="chips" style="margin:0">${[['all', 'Todos os pinos'], ['tab', 'TAB / Vazão'], ['pend', 'Pendências']].map(([k, l]) => `<button class="chip" data-act="ob-layer" data-f="${k}" aria-pressed="${layer === k}">${l}</button>`).join('')}</div>
         <div class="obzoom"><button data-act="ob-zoom" data-d="-0.5">−</button><span>${Math.round(oz * 100)}%</span><button data-act="ob-zoom" data-d="0.5">+</button>
@@ -3097,7 +3141,7 @@ async function renderObra(){
       : `<p class="hint" style="padding:16px">Nenhuma planta neste pavimento. Na pasta, toque nos ⋮ → Plantas do projeto.</p>`}
     </section>
     <section class="obpanel"><div class="obsec obsec-row"><div><b>Equipamentos do pavimento</b><small>${projects.length} ${projects.length === 1 ? 'equipamento' : 'equipamentos'} · toque para inspecionar</small></div>
-      <button class="btn obbtn-t" data-act="new-report">${I.plus}<span>Novo equipamento</span></button></div>
+      <div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn obbtn-t" data-act="lanc-pav">${I.sheet}<span>Lançar medições</span></button><button class="btn obbtn-t" data-act="new-report">${I.plus}<span>Novo equipamento</span></button></div></div>
       ${projects.map(p => { const its = items.filter(i => i.projectId === p.id), ms = its.filter(i => vazParse(i.step)?.t || (i.step || '').startsWith('hid_')).map(pinMeas).filter(m => m.d !== null);
         const okc = ms.filter(m => m.lvl === 'ok').length, pc = its.filter(i => i.kind === 'pend' && i.fields?.st !== 'sanada').length;
         return `<button class="obrow" data-act="open-project" data-id="${p.id}"><span class="obeq">${I.clip}</span><span><b>${esc(p.name)}</b><small>${esc(tplOf(p).name)}${ms.length ? ' · TAB ' + okc + '/' + ms.length : ''}${pc ? ' · ' + pc + ' pendência(s)' : ''}</small></span>${chev}</button>`; }).join('') || '<p class="hint" style="padding:0 16px 16px">Nenhum equipamento neste pavimento.</p>'}</section>
@@ -3140,6 +3184,101 @@ const commRows = (key, f) => commCalc(key, f).map(r => `<div class="comrow"><spa
 document.addEventListener('input', e => { const el = e.target; if (!el.classList || !el.classList.contains('gf') || !/^com_/.test(el.dataset.key || '')) return;
   const key = el.dataset.key, box = document.querySelector(`.comcalc[data-for="${key}"]`); if (!box) return;
   const f = {rot: box.dataset.rot}; document.querySelectorAll(`.gf[data-key="${key}"]`).forEach(x => { f[x.dataset.k] = x.value; }); box.innerHTML = commRows(key, f); });
+
+/* ---------- OmniField: marca, formulário enxuto e menu ⋮ da medição ---------- */
+const OMNI_SVG = (() => { const arc = (a1, a2, c) => { const r = 14, p = a => [20 + r * Math.cos(a * Math.PI / 180), 20 + r * Math.sin(a * Math.PI / 180)], [x1, y1] = p(a1), [x2, y2] = p(a2);
+  return `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" stroke="${c}"/>`; };
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-width="5" stroke-linecap="round">${arc(-95, 15, '#00BCD4')}${arc(25, 135, '#1E88C7')}${arc(145, 255, '#0B3B60')}</g></svg>`; })();
+const OMNI_MARK = `<span class="omni" title="OmniField">${OMNI_SVG}</span>`;
+async function cloneMeas(key){
+  await flushGuideFields(); const v = vazParse(key), src = await ensureStepItem(view.id, key), its = await byIdx('items', 'projectId', view.id);
+  const n = Math.max(0, ...its.map(i => vazParse(i.step)).filter(x => x && x.g === v.g && x.t === v.t).map(x => x.n)) + 1, f = src.fields || {};
+  const m = /^(.*?)(\d+)$/.exec(f.tag || ''), tag = m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : '';
+  const it = await ensureStepItem(view.id, `vaz_${v.g}_${v.t}_${n}`); it.fields = {...(it.fields || {}), term: f.term || '', met: f.met || '', grelha: f.grelha || '', proj: f.proj || '', tol: f.tol || '', inst: f.inst || '', tag};
+  await put('items', it); view['n' + v.g + v.t] = Math.max(view['n' + v.g + v.t] || 0, n); toast(`Ponto ${tag || VZT[v.t] + ' ' + n} clonado.`); render();
+}
+async function measSheet(key){
+  await flushGuideFields(); const it = await ensureStepItem(view.id, key), f = it.fields || {}, ref = `data-key="${key}"`, c = await getCompany();
+  const inst = String(c.instruments || '').split('\n').map(l => l.split(';').slice(0, 2).map(x => x.trim()).filter(Boolean).join(' ')).filter(Boolean);
+  const s = openSheet(`<h2>${esc(f.tag || it.title)}</h2>
+    <label class="check"><input type="checkbox" id="ms-remed" ${f.remed ? 'checked' : ''}>↻ Medir de novo (sem retorno, leitura duvidosa…)</label>
+    <div class="two"><div class="field"><label class="lb">TAG</label><input class="inp gf" ${ref} data-k="tag" value="${esc(f.tag || '')}" placeholder="Ex.: DIF-1501"></div>
+      <div class="field"><label class="lb">Tolerância (±%)</label><input class="inp gf" ${ref} data-k="tol" inputmode="decimal" value="${esc(f.tol || '')}" placeholder="10"></div></div>
+    <div class="field"><span class="lb">Tipo de terminal</span><div class="seg tseg">${TERMS.map(o => `<button data-ms="term" data-v="${o}" aria-pressed="${f.term === o}">${o}</button>`).join('')}</div></div>
+    <div class="field"><label class="lb">Local do terminal</label><input class="inp gf" ${ref} data-k="local" value="${esc(f.local || '')}" placeholder="Ex.: difusor próximo à janela"></div>
+    <div class="field"><span class="lb">Método de medição</span><div class="seg tseg">${[['bal', 'Balômetro (m³/h)'], ['ane', 'Anemômetro (m/s × Ak)']].map(([k, l]) => `<button data-ms="met" data-v="${k}" aria-pressed="${(f.met || 'bal') === k}">${l}</button>`).join('')}</div></div>
+    <div class="field"><label class="lb">Instrumento utilizado</label><select class="inp" id="ms-inst"><option value="">—</option>${inst.map(x => `<option ${f.inst === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+      ${inst.length ? '' : '<p class="hint" style="margin:6px 0 0">Cadastre os instrumentos em Ajustes → Empresas e dados do relatório.</p>'}</div>
+    ${(it.tabHistory || []).length ? `<details style="margin:12px 0"><summary>Histórico de vazão (${it.tabHistory.length})</summary>${it.tabHistory.slice().reverse().map(h => `<p class="hint">${esc(fmtDate(h.at))} · ${esc(h.v)} m³/h · Projeto: ${esc(h.proj)} · ${esc(h.inst)}</p>`).join('')}</details>` : ''}
+    <div class="row"><button class="btn ghost" data-ms="clone">⧉ Clonar +1</button><button class="btn ghost" data-ms="del" style="color:var(--bad)">${I.trash}Excluir medição</button></div>`);
+  const save = async patch => { const x = await get('items', it.id); x.fields = {...(x.fields || {}), ...patch}; x.updatedAt = Date.now(); await put('items', x); };
+  s.addEventListener('change', async ev => { if (ev.target.id === 'ms-remed') await save({remed: ev.target.checked}); if (ev.target.id === 'ms-inst') await save({inst: ev.target.value}); });
+  s.addEventListener('click', async ev => { const b = ev.target.closest('[data-ms]'); if (!b) return; const k = b.dataset.ms;
+    if (k === 'term' || k === 'met') { await save({[k]: b.dataset.v}); s.querySelectorAll(`[data-ms="${k}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+    await flushGuideFields(); closeSheet();
+    if (k === 'clone') return cloneMeas(key);
+    if (k === 'del') confirmSheet('Excluir medição?', `${f.tag || it.title} e as fotos dela serão apagadas.`, 'Excluir', async () => { await delMany({items:[it.id], photos: it.photoIds || []}); const vv = vazParse(key); if (vv) view['n' + vv.g + vv.t] = 0; render(); });
+  });
+  s.parentElement.addEventListener('click', ev => { if (ev.target === s.parentElement || ev.target.closest('[data-close]')) setTimeout(async () => { await flushGuideFields(); render(); }, 60); });
+}
+
+/* ---------- lançamento rápido de medições (planilha) ---------- */
+const LQ_PFX = {ins:'DIF-', ret:'RET-', exa:'EXA-', ext:'AEX-'};
+async function renderLanc(){
+  const ids = view.kind === 'pav' ? await folderProjectIds(view.id) : [view.id];
+  const projs = (await Promise.all(ids.map(id => get('projects', id)))).filter(p => p && tplOf(p).guided).sort(byName);
+  const fold = view.kind === 'pav' ? await get('folders', view.id) : null, title = fold ? fold.name : (projs[0]?.name || '');
+  let body = '', total = 0;
+  for (const p of projs) {
+    const its = (await byIdx('items', 'projectId', p.id)).filter(i => vazParse(i.step)?.t).sort(byOrder); total += its.length;
+    const gs = [...new Set(its.map(i => vazParse(i.step).g))].sort((a, b) => a - b);
+    const ambs = Object.entries(p.vazAmb || {}).filter(([, v]) => v);
+    let rows = '';
+    for (const g of gs) {
+      rows += `<tr class="lq-amb"><td colspan="5">${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</td></tr>`;
+      for (const it of its.filter(i => vazParse(i.step).g === g)) { const f = it.fields || {}, t = vazParse(it.step).t;
+        rows += `<tr><td><input class="lq lq-tag" data-id="${it.id}" data-k="tag" value="${esc(f.tag || '')}" placeholder="${LQ_PFX[t]}…"></td>
+          <td><span class="mbadge t-${t}">${({ins:'INS', ret:'RET', exa:'EXA', ext:'AEX'})[t]}</span></td>
+          <td><input class="lq" data-id="${it.id}" data-k="proj" inputmode="decimal" value="${esc(f.proj || '')}" placeholder="—"></td>
+          <td><input class="lq" data-id="${it.id}" data-k="v" inputmode="decimal" value="${esc(f.v || '')}" placeholder="—"></td>
+          <td>${devPill(f.proj, f.v, 'L' + it.id, f.tol)}</td></tr>`; }
+    }
+    body += `<section class="obpanel lqbox"><div class="obsec"><b>${esc(p.name)}</b><small>${its.length} ${its.length === 1 ? 'medição' : 'medições'} · Enter vai para a próxima linha</small></div>
+      <div class="lqwrap"><table class="lqt"><thead><tr><th>TAG</th><th>Tipo</th><th>Projeto</th><th>Medido</th><th>Desvio</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="hint" style="padding:12px">Nenhuma medição ainda. Use + Linha.</td></tr>'}</tbody></table></div>
+      <div class="lqadd"><select class="inp" id="lqa-${p.id}">${ambs.map(([g, n]) => `<option value="${g}">${esc(n)}</option>`).join('')}<option value="new">+ Novo ambiente…</option></select>
+        <select class="inp" id="lqt-${p.id}">${Object.entries(VZT).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+        <button class="btn primary" data-act="lq-add" data-id="${p.id}">${I.plus}Linha</button></div></section>`;
+  }
+  app.innerHTML = `
+  <header class="top"><button class="icon-btn" data-act="lanc-back" aria-label="Voltar">${I.back}</button>
+    <h1>Lançar medições<span class="sub">${esc(title)} · ${total} ${total === 1 ? 'medição' : 'medições'}</span></h1><span style="width:44px"></span></header>
+  <main class="obmain"><div class="savechip" data-save></div>
+    ${body || '<p class="hint">Nenhum equipamento HVAC aqui. Crie um equipamento no Painel da obra.</p>'}</main>`;
+  setSaveState();
+  if (view.focus) { const el = document.querySelector(`.lq[data-id="${view.focus}"][data-k="proj"]`); if (el) { el.focus(); el.scrollIntoView({block:'center'}); } view.focus = null; }
+}
+async function lancAdd(pid){
+  const p = await get('projects', pid), t = $('#lqt-' + pid).value; let gv = $('#lqa-' + pid).value;
+  const make = async g => {
+    const its = await byIdx('items', 'projectId', pid), same = its.filter(i => vazParse(i.step)?.t === t).sort(byOrder);
+    const n = Math.max(0, ...its.map(i => vazParse(i.step)).filter(x => x && x.g === g && x.t === t).map(x => x.n)) + 1;
+    const last = same.filter(i => i.fields?.tag).pop(), m = /^(.*?)(\d+)$/.exec(last?.fields?.tag || '');
+    const tag = m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : '';
+    const it = await ensureStepItem(pid, `vaz_${g}_${t}_${n}`); it.fields = {...(it.fields || {}), tag, term: last?.fields?.term || '', grelha: last?.fields?.grelha || it.fields?.grelha || ''};
+    await put('items', it); view.focus = it.id; render();
+  };
+  if (gv === 'new') return promptSheet('Novo ambiente', 'Nome do ambiente', '', 'Criar', async name => {
+    const p2 = await get('projects', pid), its = await byIdx('items', 'projectId', pid);
+    const g = Math.max(p2.vazN || 0, ...Object.keys(p2.vazAmb || {}).map(Number), ...its.map(i => vazParse(i.step)?.g || 0), 0) + 1;
+    p2.vazAmb = {...(p2.vazAmb || {}), [g]: name}; p2.vazN = g; p2.stepsSel = [...new Set([...(selOf(p2)), 'vaz'])]; await put('projects', p2); make(g); });
+  make(+gv);
+}
+const lqT = {};
+document.addEventListener('input', e => { const el = e.target; if (!el.classList.contains('lq')) return; setSaveState('saving'); const k = el.dataset.id + el.dataset.k;
+  if (['proj', 'v'].includes(el.dataset.k)) { const row = el.closest('tr'), q = n => row.querySelector(`.lq[data-k="${n}"]`)?.value, pill = row.querySelector('[data-dev]'); if (pill) pill.outerHTML = devPill(q('proj'), q('v'), 'L' + el.dataset.id, pill.dataset.tol); }
+  clearTimeout(lqT[k]); lqT[k] = setTimeout(async () => { const it = await get('items', el.dataset.id); if (!it) return; it.fields = {...(it.fields || {}), [el.dataset.k]: el.value}; it.updatedAt = Date.now(); await put('items', it); }, 350); });
+document.addEventListener('keydown', e => { const el = e.target; if (e.key !== 'Enter' || !el.classList || !el.classList.contains('lq')) return; e.preventDefault();
+  const all = [...document.querySelectorAll(`.lq[data-k="${el.dataset.k}"]`)], i = all.indexOf(el); if (all[i + 1]) all[i + 1].focus(); else el.blur(); });
 /* ---------- empresa ---------- */
 async function companySheet(pid){
   const c = await getCompany(pid);
@@ -3530,11 +3669,13 @@ async function restoreBackup(file){
   try {
     const j = JSON.parse(await file.text());
     if (j.app !== 'relatorio-campo') throw new Error('arquivo não é um backup deste app');
+    for (const n of ['folders','projects','items','photos','settings']) if (j[n] != null && (!Array.isArray(j[n]) || j[n].some(x => !x || typeof x[n === 'settings' ? 'key' : 'id'] !== 'string'))) throw new Error('dados inválidos: ' + n);
+    if (!window.confirm('Restaurar registros neste aparelho? IDs iguais serão sobrescritos e os dados poderão sincronizar com a empresa conectada. Faça backup antes.')) return;
     await putMany('folders', j.folders || []);
     await putMany('projects', j.projects || []);
     await putMany('items', j.items || []);
     await putMany('photos', (j.photos || []).map(x => x.src ? x : ({...x, src: x.blob, tsrc: x.thumb, blob: undefined, thumb: undefined})));
-    await putMany('settings', (j.settings || []).filter(x => x.key !== 'lastView').map(x => x.key === 'company' && x.value?.logo && !x.value.logo.d ? {key:x.key, value:{...x.value, logo:{d: x.value.logo.blob, w: x.value.logo.w, h: x.value.logo.h}}} : x));
+    await putMany('settings', (j.settings || []).filter(x => x.key !== 'lastView' && x.key !== 'cloud' && !x.key.startsWith('cloudInit_')).map(x => x.key === 'company' && x.value?.logo && !x.value.logo.d ? {key:x.key, value:{...x.value, logo:{d: x.value.logo.blob, w: x.value.logo.w, h: x.value.logo.h}}} : x));
     toast(`Backup restaurado: ${(j.projects || []).length} relatórios.`); go({name:'folder', id:null});
   } catch (e) { toast('Não foi possível restaurar: ' + e.message, 4000); }
 }
@@ -3578,6 +3719,9 @@ document.addEventListener('click', async e => {
     case 'open-project': go({name:'project', id}); break;
     case 'open-item': go({name:'item', id}); break;
     case 'obra': go({name:'obra', id}); break;
+    case 'lanc-pav': go({name:'lanc', id: view.pav, kind:'pav', back: view.id}); break;
+    case 'lanc-back': if (view.kind === 'pav') go({name:'obra', id: view.back || await obraOf(view.id), pav: view.id}); else go({name:'project', id: view.id}); break;
+    case 'lq-add': await lancAdd(id); break;
     case 'go-obra': { const ob = await pickObra(); if (ob) go({name:'obra', id: ob}); else go({name:'folder', id: null}); break; }
     case 'to-obra': { const p0 = await get('projects', id); const ob = p0 ? await obraOf(pid0(p0)) : null; if (ob) go({name:'obra', id: ob, pav: pid0(p0)}); else go({name:'folder', id: p0 ? pid0(p0) : null}); break; }
     case 'ob-nav': menu('Menu', [{icon:'folderO', label:'Pastas (organizar clientes, obras e pavimentos)', run: () => go({name:'folder', id: null})},
@@ -3598,11 +3742,8 @@ document.addEventListener('click', async e => {
     case 'pin-pend': { const it = await get('items', id); if (!it) break; const p0 = await get('projects', it.projectId);
       if (!(await plantsUp(pid0(p0))).length) { toast('Adicione a planta na pasta (⋮ → Plantas do projeto) para marcar a pendência.', 5000); break; }
       openPlantMap(it.projectId, {placePend: it.id}); break; }
-    case 'clone-meas': { await flushGuideFields(); const v = vazParse(b.dataset.key), src = await ensureStepItem(view.id, b.dataset.key), its = await byIdx('items', 'projectId', view.id);
-      const n = Math.max(0, ...its.map(i => vazParse(i.step)).filter(x => x && x.g === v.g && x.t === v.t).map(x => x.n)) + 1, f = src.fields || {};
-      const m = /^(.*?)(\d+)$/.exec(f.tag || ''), tag = m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : '';
-      const it = await ensureStepItem(view.id, `vaz_${v.g}_${v.t}_${n}`); it.fields = {...(it.fields || {}), term: f.term || '', met: f.met || '', grelha: f.grelha || '', proj: f.proj || '', tag};
-      await put('items', it); view['n' + v.g + v.t] = Math.max(view['n' + v.g + v.t] || 0, n); toast(`Ponto ${tag || VZT[v.t] + ' ' + n} clonado.`); render(); break; }
+    case 'clone-meas': await cloneMeas(b.dataset.key); break;
+    case 'meas-menu': measSheet(b.dataset.key); break;
     case 'casc-preset': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key), pr = CASC_PRESETS[b.dataset.v], f = {...(it.fields || {}), preset: b.dataset.v, n: pr.rows.length};
       pr.rows.forEach(([r, c], i) => { f['ref' + (i + 1)] = r; f['crit' + (i + 1)] = c; }); it.fields = f; await put('items', it); render(); break; }
     case 'casc-add': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key); it.fields = {...(it.fields || {}), n: Math.max(1, +it.fields?.n || 1) + 1}; await put('items', it); render(); break; }
@@ -3659,6 +3800,7 @@ document.addEventListener('click', async e => {
         ...(view.name !== 'project' ? [{icon:'clip', label:'Abrir relatório', run: () => go({name:'project', id: p.id})}] : []),
         {icon:'pdf', label:'Compartilhar PDF', run: () => shareSheet(p.id)},
         {icon:'text', label:'Resumo do Dia (WhatsApp)', run: () => dailySheet([p.id], p.name)},
+        {icon:'sheet', label:'Lançar medições (planilha)', run: () => go({name:'lanc', id: p.id, kind:'eq'})},
         {icon:'save', label:'Baixar fotos da equipe', run: () => dlTeam([p.id])},
         {icon:'map', label:'Mapa na planta', run: () => openPlantMap(p.id)},
         {icon:'sheet', label:'Importar planilha neste relatório', run: () => startImport(p.id, pid0(p))},
