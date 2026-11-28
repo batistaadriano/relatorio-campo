@@ -293,6 +293,7 @@ textarea.inp{min-height:120px;resize:vertical;line-height:1.5}
 .eqtabs{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:4;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:4px;padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
 .eqtabs button{min-height:40px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);padding:0 6px;line-height:1.15}
 .eqtabs button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.mpanel .inp{color:#0F172A;font-weight:600;font-variant-numeric:tabular-nums}.mpanel .inp::placeholder{color:#64748B;font-weight:400}.mtag{display:flex;gap:8px;align-items:flex-end}.mtag .field{flex:1;margin:0}.mtag .btn{white-space:nowrap}.ambhead{display:flex;align-items:flex-end;gap:8px}.ambhead .field{flex:1}
 .vdevrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}.vdevrow .text-btn{margin-left:auto}
 .map-wrap .map-pin.st-ok{background:#16A34A}.map-wrap .map-pin.st-warn{background:#D97706}.map-wrap .map-pin.st-bad{background:#E11D48}
 .map-pin small{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;background:rgba(17,19,23,.9);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;white-space:nowrap;pointer-events:none;border:1px solid rgba(255,255,255,.15)}
@@ -519,7 +520,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 35, APP_DATE = '28/11/2026';
+const APP_VERSION = 36, APP_DATE = '28/11/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (n === 'items' && v?.id && /^vaz_\d+_(ins|ret|exa|ext)_\d+$/.test(v.step || '')) {
@@ -2365,11 +2366,11 @@ async function renderVazGroup(p, items, st, i, s){
   let html = '';
   for (const t of types) {
     const ns = mem.filter(m => vazParse(m.step).t === t).map(m => vazParse(m.step).n); const cnt = Math.max(1, ...ns, view['n' + g + t] || 0);
-    html += `<div class="vblk"><div class="vblk-t">${VZT[t]}</div>`;
+    html += `<div class="vblk"><div class="vblk-t">${VZT[t]}</div>${t === 'ret' || t === 'exa' ? '<p class="hint" style="margin:-4px 2px 8px">Fluxo negativo automático: digite o valor sem o sinal “-”.</p>' : ''}`;
     for (let n = 1; n <= cnt; n++) {
       const key = `vaz_${g}_${t}_${n}`, it = mem.find(m => m.step === key), fl = it?.fields || {};
       const phs = it ? (await Promise.all((it.photoIds || []).map(id => get('photos', id)))).filter(Boolean) : [], ref = `data-key="${key}"`;
-      const sst = stepState(it), ttl = fl.tag || (cnt > 1 ? (fl.local || VZT[t] + ' ' + n) : VZT[t] + ' ' + n), sub = [fl.term, fl.local, fl.met === 'ane' ? 'Anemômetro' : '', fl.inst].filter(Boolean).join(' · ');
+      const sst = stepState(it), ttl = fl.tag || (cnt > 1 ? (fl.local || VZT[t] + ' ' + n) : VZT[t] + ' ' + n), sub = [fl.local, fl.met === 'ane' ? 'Anemômetro' : '', fl.inst].filter(Boolean).join(' · ');
       html += `<div class="panel mpanel"><div class="mhead"><b>${esc(ttl)}</b>${fl.remed ? '<span class="remed">↻ Medir de novo</span>' : ''}<span class="lb st-${sst}" style="margin:0 0 0 auto">${ST_LABEL[sst]}</span>
           <button class="icon-btn sm" data-act="meas-menu" ${ref} aria-label="Mais opções da medição">${I.more}</button></div>
         ${sub ? `<p class="hint" style="margin:-2px 0 10px">${esc(sub)}</p>` : ''}
@@ -2378,7 +2379,10 @@ async function renderVazGroup(p, items, st, i, s){
         ${fl.met === 'ane' ? `<div class="field"><label class="lb">Velocidade média (m/s)</label><input class="inp gf" ${ref} data-k="vel" inputmode="decimal" value="${esc(fl.vel || '')}" placeholder="Ex.: 2,55"></div>` : ''}
         <div class="vdevrow"><span class="lb" style="margin:0">Desvio</span>${devPill(fl.proj, fl.v, key, fl.tol)}<button class="text-btn" data-act="pin-meas" ${ref}>📍 ${fl.pin ? 'Na planta (' + esc(fl.pin) + ')' : 'Marcar na planta'}</button></div>
         ${phs.length ? `<div class="gph">${phs.map(ph => `<div class="gphi"><img src="${phSrc(ph, true)}" alt="" data-act="phedit" data-id="${ph.id}"><span>${esc(phRead(ph) || 'Toque para registrar')}</span></div>`).join('')}</div>` : ''}
-        <div class="row"><button class="btn ghost" data-act="cam-step" ${ref}>${I.cam}Foto</button><button class="btn ghost" data-act="gal-step" ${ref}>${I.img}Galeria</button></div></div>
+        <span class="lb">Fotos das leituras</span>
+        <div class="row"><button class="btn ghost" data-act="cam-step" ${ref}>${I.cam}Tirar foto</button><button class="btn ghost" data-act="gal-step" ${ref}>${I.img}Galeria</button></div>
+        <div class="mtag" style="margin-top:12px"><div class="field"><label class="lb">TAG do terminal</label><input class="inp gf" ${ref} data-k="tag" value="${esc(fl.tag || '')}" placeholder="Ex.: DIF-1501"></div><button class="btn ghost" data-act="clone-meas" ${ref}>⧉ Clonar +1</button></div>
+        <div class="field" style="margin:12px 0 0"><span class="lb">Tipo de terminal</span><div class="seg tseg" style="flex-wrap:wrap">${TERMS.map(o => `<button data-act="set-term" ${ref} data-v="${o}" aria-pressed="${fl.term === o}">${o}</button>`).join('')}</div></div></div>
         ${phs.length || fl.met === 'ane' ? await calcHtml(p, it, phs, key) : ''}`;
     }
     html += `<button class="btn ghost block" data-act="add-meas" data-g="${g}" data-t="${t}" style="margin-bottom:12px">${I.plus}Mais uma medição de ${VZT[t].toLowerCase()}</button></div>`;
@@ -2396,11 +2400,10 @@ async function renderVazGroup(p, items, st, i, s){
   <main>
     <div class="gprog"><i style="width:${Math.round(done / st.length * 100)}%"></i></div>
     <div class="gsec">Vazão de ar · <span class="st-${state}">${ST_LABEL[state]}</span></div><div class="savechip" data-save></div>
-    <div class="gq">Medição de vazão por ambiente. Registre projeto, medida e as fotos das leituras de cada terminal. Leituras negativas (retorno, exaustão) são aceitas: o cálculo usa o valor absoluto.</div>
-    <div class="field"><label class="lb">Ambiente</label><input class="inp ambname" data-g="${g}" value="${esc(p.vazAmb?.[g] || '')}" placeholder="Ex.: Sala 1203 / Recepção"></div>
-    ${balHtml(p, mem, g)}
+    <div class="ambhead"><div class="field"><label class="lb">Ambiente</label><input class="inp ambname" data-g="${g}" value="${esc(p.vazAmb?.[g] || '')}" placeholder="Ex.: Sala 1203 / Recepção"></div>
+      <button class="icon-btn" data-act="amb-menu" data-g="${g}" aria-label="Mais opções do ambiente" style="margin-bottom:16px">${I.more}</button></div>
+    ${(view.cascOpen || {})[g] ? await cascHtml(p, items, g) : ''}
     ${ambHtml}
-    ${await cascHtml(p, items, g)}
     ${html}
     ${extra.length ? `<div class="row" style="margin-bottom:10px">${extra.map(t => `<button class="btn ghost" data-act="add-type" data-g="${g}" data-t="${t}">${I.plus}${VZT[t]}</button>`).join('')}</div>` : ''}
     <button class="btn ghost block" data-act="add-amb" style="margin-bottom:10px">${I.plus}Adicionar outro ambiente</button>
@@ -3744,6 +3747,10 @@ document.addEventListener('click', async e => {
       openPlantMap(it.projectId, {placePend: it.id}); break; }
     case 'clone-meas': await cloneMeas(b.dataset.key); break;
     case 'meas-menu': measSheet(b.dataset.key); break;
+    case 'set-term': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key); it.fields = {...(it.fields || {}), term: it.fields?.term === b.dataset.v ? '' : b.dataset.v}; it.updatedAt = Date.now(); await put('items', it); render(); break; }
+    case 'amb-menu': { await flushGuideFields(); const g = b.dataset.g, on = !!(view.cascOpen || {})[g];
+      const s = openSheet(`<h2>Ambiente</h2><button class="menu-item" data-c="casc">${I.grid}<span>${on ? 'Ocultar' : 'Mostrar'} pressurização · efeito cascata</span></button>`);
+      s.addEventListener('click', ev => { if (!ev.target.closest('[data-c="casc"]')) return; view.cascOpen = {...(view.cascOpen || {}), [g]: !on}; closeSheet(); render(); }); break; }
     case 'casc-preset': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key), pr = CASC_PRESETS[b.dataset.v], f = {...(it.fields || {}), preset: b.dataset.v, n: pr.rows.length};
       pr.rows.forEach(([r, c], i) => { f['ref' + (i + 1)] = r; f['crit' + (i + 1)] = c; }); it.fields = f; await put('items', it); render(); break; }
     case 'casc-add': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key); it.fields = {...(it.fields || {}), n: Math.max(1, +it.fields?.n || 1) + 1}; await put('items', it); render(); break; }
