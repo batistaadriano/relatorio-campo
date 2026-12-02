@@ -434,6 +434,23 @@ label.lb,.lb{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:
 .map-bar .btn{flex:1 1 auto;min-height:40px;padding:0 12px;font-size:13.5px;color:#fff !important;white-space:nowrap;overflow:visible}
 .map-bar .btn.ghost{background:#1E232B !important;border-color:#3A414C !important;color:#fff !important}
 .map-bar .btn.primary{background:#1D5CFF !important;color:#fff !important}
+/* ---------- localizar (equipamento / sala / planta) ---------- */
+body[data-view="loc"]{padding-top:58px}
+.locmain{max-width:980px}
+.loc-seg{grid-template-columns:repeat(3,1fr)!important;margin-bottom:10px}
+.locfl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px;padding-bottom:4px}
+.locfl .chip{flex:none}
+.locgrp{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 4px 6px}
+.loctags{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:4px}.loctags i{font:700 11px ui-monospace,monospace;font-style:normal;background:var(--surface2);border-radius:6px;padding:1px 6px;color:var(--text)}
+.mrow .ppill{flex:none}
+.locmap .sk-top{gap:8px}.locmap .sk-top b{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lm-pg{max-width:42vw;min-height:38px;border-radius:10px;background:#1E232B;color:#fff;border:1px solid #333A46;padding:0 8px;font-size:13px}
+.map-pin.lmnt{background:#E11D48}.map-pin.lmq{background:#D97706}
+.lm-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.lm-chips button{flex:none;min-height:34px;padding:0 10px;border-radius:9px;background:#1E232B;color:#fff;font:700 12.5px ui-monospace,monospace;border:1px solid #333A46}
+.lm-chips button[aria-pressed="true"]{background:#00BCD4;color:#0B3B60;border-color:#00BCD4}.lm-chips button.nop{opacity:.6;border-style:dashed}
+.lm-info b{display:block;font:800 17px ui-monospace,monospace}.lm-info small{display:block;color:#AAB2C0;font-size:12.5px;line-height:1.4}
+.lm-warn{color:#FF8A9E!important;font-weight:600}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'light';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -520,7 +537,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 36, APP_DATE = '28/11/2026';
+const APP_VERSION = 37, APP_DATE = '02/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (n === 'items' && v?.id && /^vaz_\d+_(ins|ret|exa|ext)_\d+$/.test(v.step || '')) {
@@ -700,6 +717,7 @@ async function render(){
     else if (view.name === 'fill') await renderFill();
     else if (view.name === 'obra') await renderObra();
     else if (view.name === 'lanc') await renderLanc();
+    else if (view.name === 'loc') await renderLoc();
     setSaveState();
   } catch (e) {
     console.error(e);
@@ -707,9 +725,9 @@ async function render(){
   }
 }
 function tabsHtml(active){
-  const t = [['obra', 'Obra', I.grid], ['folder', 'Pastas', I.folderO], ['pend', 'Pendências', I.flag], ['more', 'Ajustes', I.more]];
+  const t = [['obra', 'Obra', I.grid], ['loc', 'Localizar', I.map], ['folder', 'Pastas', I.folderO], ['pend', 'Pendências', I.flag], ['more', 'Ajustes', I.more]];
   return `<header class="apphdr"><div class="apphdr-in">${OMNI_MARK}
-    <div class="apphdr-t"><small>OMNIFIELD · ALL-IN-ONE FIELD ENGINEERING</small><b>${({folder:'Pastas', pend:'Pendências', more:'Ajustes', home:'Início'})[active] || ''}</b></div>
+    <div class="apphdr-t"><small>OMNIFIELD · ALL-IN-ONE FIELD ENGINEERING</small><b>${({folder:'Pastas', pend:'Pendências', more:'Ajustes', home:'Início', loc:'Localizar'})[active] || ''}</b></div>
     <nav class="apphdr-nav">${t.map(([k, l, ic]) => `<button data-act="${k === 'obra' ? 'go-obra' : 'tab'}" data-tab="${k}" aria-current="${k === active ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav></div></header>`;
 }
 const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
@@ -3641,6 +3659,169 @@ async function makePdf(pid, opts){
   } catch (e) { console.error(e); toast('Falha ao gerar o PDF: ' + e.message, 4000); }
 }
 
+/* ---------- localizar equipamento / sala na planta ---------- */
+const LOC_BASE = 'localizacao/';
+let locData = null, locLoading = null;
+async function locLoad(){
+  if (locData) return locData;
+  if (!locLoading) locLoading = fetch(LOC_BASE + 'data.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  try { locData = await locLoading; } catch (e) { locLoading = null; throw e; }
+  return locData;
+}
+async function locOv(){ return (await getSetting('loc_ov')) || {}; }
+async function locSaveOv(tag, patch){ const ov = await locOv(); ov[tag] = {...(ov[tag] || {}), ...patch, at: Date.now()}; await setSetting('loc_ov', ov); }
+const locNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+function locMerged(d, ov){ const out = {}; for (const [t, v] of Object.entries(d.tags)) { const o = ov[t] || {}; out[t] = {...v, ...o}; if (o.p) delete out[t].q; } return out; }
+const LOC_PIN = t => t.nt ? 'lmnt' : (!t.p ? '' : t.q ? 'lmq' : 'ins');
+
+async function renderLoc(){
+  curFolderId = null;
+  let d;
+  try { d = await locLoad(); } catch (e) {
+    app.innerHTML = `<main><div class="ltitle"><div><h1>Localizar</h1><p>Equipamentos e salas na planta</p></div></div>
+      <div class="group"><div class="empty-state"><span class="ico blue">${I.map}</span><b>Dados de localização não encontrados</b>
+      <p>Coloque a pasta “localizacao” junto do index.html no site.</p><p class="hint">${esc(e.message)}</p></div></div></main>${tabsHtml('loc')}`;
+    return;
+  }
+  const T = locMerged(d, await locOv());
+  const mode = view.lm || 'tag';
+  const ph = {tag:'Buscar TAG ou sala (ex.: FCT-5P-05)', sala:'Buscar sala (ex.: Cirurgia 04, Leito)', planta:'Buscar pavimento'}[mode];
+  app.innerHTML = `
+  <main class="locmain">
+    <div class="ltitle"><div><h1>Localizar</h1><p>${esc(d.obra || '')} · ${Object.keys(T).length} equipamentos</p></div></div>
+    <div class="seg tseg loc-seg" role="group" aria-label="Buscar por">
+      ${[['tag', 'Equipamento'], ['sala', 'Sala'], ['planta', 'Planta']].map(([k, l]) => `<button data-lm="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
+    <input class="inp" id="loc-q" type="search" placeholder="${esc(ph)}" value="${esc(view.lq || '')}" autocomplete="off" enterkeyhint="search">
+    ${mode !== 'planta' ? `<div class="locfl" role="group" aria-label="Pavimento"><button class="chip" data-lf="" aria-pressed="${!view.lf}">Todos</button>${d.floors.map(f => `<button class="chip" data-lf="${esc(f.f)}" aria-pressed="${view.lf === f.f}">${esc(f.n.replace(' Pavimento', ''))}</button>`).join('')}</div>` : '<div style="height:12px"></div>'}
+    <div id="loc-list"></div>
+  </main>
+  ${tabsHtml('loc')}`;
+  const list = $('#loc-list');
+  const draw = () => {
+    const q = locNorm(view.lq || ''), lf = view.lf || '';
+    const floors = d.floors.filter(f => !lf || f.f === lf || mode === 'planta');
+    let html = '';
+    if (mode === 'tag') {
+      let n = 0;
+      for (const f of floors) {
+        const ts = f.tags.filter(t => !q || locNorm(t).includes(q) || locNorm(T[t].s).includes(q));
+        if (!ts.length) continue;
+        html += `<div class="locgrp">${esc(f.n)}</div><div class="mlist">` + ts.slice(0, 400).map(t => { const v = T[t]; n++;
+          const pill = v.el ? '<span class="ppill pp-Normal">Eliminado</span>' : v.nt ? '<span class="ppill pp-Urgente">Sem TAB ar</span>' : !v.p ? '<span class="ppill pp-Alta">Sem posição</span>' : '';
+          return `<button class="mrow" data-lt="${esc(t)}"><span class="mtxt"><b>${esc(t)}</b><span>${esc([v.s, v.k].filter(Boolean).join(' · ') || '—')}</span></span>${pill}${chev}</button>`; }).join('') + '</div>';
+      }
+      if (!n) html = `<div class="group"><div class="empty-state"><b>Nada encontrado</b><p>Confira o TAG ou troque o pavimento.</p></div></div>`;
+    } else if (mode === 'sala') {
+      const groups = new Map();
+      for (const f of floors) for (const t of f.tags) { const v = T[t]; if (!v.s) continue; if (q && !locNorm(v.s).includes(q) && !locNorm(t).includes(q)) continue;
+        const k = f.f + '|' + v.s; if (!groups.has(k)) groups.set(k, {f, s: v.s, tags: []}); groups.get(k).tags.push(t); }
+      let cur = '';
+      for (const g of [...groups.values()]) {
+        if (g.f.f !== cur) { if (cur) html += '</div>'; cur = g.f.f; html += `<div class="locgrp">${esc(g.f.n)}</div><div class="mlist">`; }
+        html += `<button class="mrow" data-ls="${esc(g.f.f + '|' + g.s)}"><span class="mtxt"><b style="font-family:inherit">${esc(g.s)}</b><span class="loctags">${g.tags.map(t => `<i>${esc(t)}</i>`).join('')}</span></span>${chev}</button>`;
+      }
+      if (cur) html += '</div>';
+      if (!html) html = `<div class="group"><div class="empty-state"><b>Nenhuma sala encontrada</b><p>O nome pode estar diferente do projeto. Busque pelo TAG e use “Editar sala”.</p></div></div>`;
+    } else {
+      const cnt = {}; for (const v of Object.values(T)) if (v.p) cnt[v.p] = (cnt[v.p] || 0) + 1;
+      const pages = Object.entries(d.pages).filter(([c, p]) => !q || locNorm(p.n).includes(q) || locNorm(c).includes(q));
+      html = `<div class="mlist">` + pages.map(([c, p]) => `<button class="mrow" data-lp="${esc(c)}"><span class="mbadge t-hid">${esc(c.split('-')[1])}</span><span class="mtxt"><b style="font-family:inherit">${esc(p.n)}</b><span>${cnt[c] || 0} equipamentos marcados</span></span>${chev}</button>`).join('') + '</div>';
+    }
+    list.innerHTML = html;
+  };
+  draw();
+  const qi = $('#loc-q');
+  let qt; qi.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { view.lq = qi.value; draw(); }, 120); });
+  qi.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = locNorm(qi.value).trim(); if (mode === 'tag' && T[v]) locMap({tags:[v], title: v}); else list.querySelector('[data-lt],[data-ls],[data-lp]')?.click(); });
+  app.querySelector('.locmain').addEventListener('click', e => {
+    const m = e.target.closest('[data-lm]'); if (m) { view.lm = m.dataset.lm; view.lq = ''; render(); return; }
+    const f = e.target.closest('[data-lf]'); if (f) { view.lf = f.dataset.lf; app.querySelectorAll('[data-lf]').forEach(b => b.setAttribute('aria-pressed', b === f)); draw(); return; }
+    const t = e.target.closest('[data-lt]'); if (t) { locMap({tags:[t.dataset.lt], title: t.dataset.lt}); return; }
+    const s = e.target.closest('[data-ls]'); if (s) { const [ff, nm] = s.dataset.ls.split(/\|(.*)/s); locMap({tags: d.floors.find(x => x.f === ff).tags.filter(x => T[x].s === nm), title: nm, sub: d.floors.find(x => x.f === ff).n, floor: ff}); return; }
+    const p = e.target.closest('[data-lp]'); if (p) { locMap({page: p.dataset.lp, title: d.pages[p.dataset.lp].n, all: true}); }
+  });
+}
+
+async function locMap(opts){
+  const d = await locLoad(); let T = locMerged(d, await locOv());
+  const projs = await getAll('projects'), projByTag = new Map(projs.map(p => [locNorm(p.name).trim(), p]));
+  let sel = opts.tags && opts.tags.length === 1 ? opts.tags[0] : null, placing = false;
+  const tagsOn = code => opts.all ? Object.keys(T).filter(t => T[t].p === code) : (opts.tags || []).filter(t => T[t].p === code);
+  const firstPage = () => { if (opts.page) return opts.page; const ts = opts.tags || []; const w = ts.find(t => T[t].p); if (w) return T[w].p; const f = opts.floor || T[ts[0]]?.f; return d.fp[f] || Object.keys(d.pages)[0]; };
+  let code = firstPage();
+  const ov = document.createElement('div'); ov.className = 'sk locmap';
+  ov.innerHTML = `<div class="sk-top"><button data-k="close">Fechar</button><b id="lm-t"></b><select id="lm-pg" aria-label="Prancha">${Object.entries(d.pages).map(([c, p]) => `<option value="${esc(c)}">${esc(p.n)}</option>`).join('')}</select></div>
+    <div class="map-wrap" id="lm-wrap"><div class="map-inner" id="lm-inner"><img id="lm-img" alt="Planta"><div id="lm-pins"></div></div>
+      <div class="map-hud"><span class="map-pill" id="lm-hint">Carregando planta…</span><div class="map-z"><button data-k="zin" aria-label="Aproximar">+</button><button data-k="zout" aria-label="Afastar">−</button><button data-k="fit" aria-label="Ver prancha inteira">⤢</button></div></div></div>
+    <div class="map-bar" id="lm-bar"></div>`;
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  const wrap = $('#lm-wrap', ov), inner = $('#lm-inner', ov), im = $('#lm-img', ov), pinsEl = $('#lm-pins', ov), bar = $('#lm-bar', ov), hint = $('#lm-hint', ov), pgSel = $('#lm-pg', ov);
+  let s = 1, tx = 0, ty = 0, W = 1, H = 1;
+  const apply = () => { inner.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; inner.style.setProperty('--inv', String(Math.min(40, 1 / s))); };
+  const fit = () => { const r = wrap.getBoundingClientRect(); s = Math.min(r.width / W, r.height / H); tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2; apply(); };
+  const zoomAt = (f, cx, cy) => { const n = Math.max(0.03, Math.min(2, s * f)); tx = cx - (cx - tx) * n / s; ty = cy - (cy - ty) * n / s; s = n; apply(); };
+  const focus = ts => { const pts = ts.map(t => T[t]).filter(v => v && v.p === code); if (!pts.length) { fit(); return; }
+    const r = wrap.getBoundingClientRect(); const xs = pts.map(v => v.x * W), ys = pts.map(v => v.y * H);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const bw = Math.max(900, x1 - x0 + 500), bh = Math.max(600, y1 - y0 + 400);
+    s = Math.min(1, r.width / bw, r.height / bh); tx = r.width / 2 - (x0 + x1) / 2 * s; ty = r.height / 2 - (y0 + y1) / 2 * s; apply(); };
+  const close = () => { ov.remove(); document.body.style.overflow = ''; render(); };
+  function pins(){
+    const ts = tagsOn(code);
+    pinsEl.innerHTML = ts.map(t => `<button class="map-pin ${LOC_PIN(T[t])} ${t === sel ? 'sel' : ''}" data-pin="${esc(t)}" style="left:${T[t].x * 100}%;top:${T[t].y * 100}%">${esc(t)}</button>`).join('');
+  }
+  function info(){
+    $('#lm-t', ov).textContent = opts.title || '';
+    const ts = opts.all ? tagsOn(code) : (opts.tags || []);
+    const chips = ts.length > 1 ? `<div class="lm-chips">${ts.map(t => `<button data-sel="${esc(t)}" aria-pressed="${t === sel}" class="${T[t].p ? '' : 'nop'}">${esc(t)}</button>`).join('')}</div>` : '';
+    if (!sel) { bar.innerHTML = `${opts.sub ? `<div class="lm-info"><small>${esc(opts.sub)} · ${ts.length} equipamento(s)</small></div>` : ''}${chips || '<div class="lm-info"><small>Nenhum equipamento marcado nesta prancha.</small></div>'}`; return; }
+    const v = T[sel], pj = projByTag.get(sel);
+    const where = !v.p ? '<span class="lm-warn">Posição não localizada nesta prancha. Troque a prancha se precisar, toque em “Marcar posição” e depois no equipamento.</span>'
+      : v.p !== code ? `<span class="lm-warn">Está na ${esc(d.pages[v.p].n)}.</span>` : v.q ? '<span class="lm-warn">Marcado no quadro (QG) ao lado da máquina.</span>' : '';
+    bar.innerHTML = `${chips}<div class="lm-info"><b>${esc(sel)}</b><small>${esc([v.s ? 'Sala: ' + v.s : 'Sala não informada', v.fn, v.k].filter(Boolean).join(' · '))}</small>
+      ${v.nt ? '<small class="lm-warn">Sem TAB de ar (hi-wall / K7 / ar-condicionado)</small>' : ''}${v.el ? '<small class="lm-warn">Consta como eliminado no projeto</small>' : ''}<small>${where}</small></div>
+      <div class="row"><button class="btn ghost" data-k="sala">${I.edit}Editar sala</button><button class="btn ${placing ? 'primary' : 'ghost'}" data-k="place">📍 ${placing ? 'Toque no equipamento…' : v.p ? 'Corrigir posição' : 'Marcar posição'}</button>
+      ${pj ? `<button class="btn primary" data-k="open" data-id="${pj.id}">${I.clip}Abrir no app</button>` : ''}</div>`;
+  }
+  async function load(c, ts){
+    code = c; pgSel.value = c; const p = d.pages[c]; W = p.w; H = p.h; hint.textContent = 'Carregando planta…';
+    inner.style.width = W + 'px'; inner.style.height = H + 'px';
+    await new Promise(res => { im.onload = res; im.onerror = res; im.src = LOC_BASE + p.img; });
+    im.width = W; im.height = H; hint.textContent = p.n; pins(); info();
+    if (ts && ts.length) focus(ts); else fit();
+  }
+  await load(code, sel ? [sel] : (opts.tags || []));
+  pgSel.addEventListener('change', () => load(pgSel.value, sel && T[sel].p === pgSel.value ? [sel] : (opts.all ? [] : (opts.tags || []))));
+  const pts = new Map(); let last = null, lastD = 0, moved = 0;
+  wrap.addEventListener('wheel', e => { e.preventDefault(); const r = wrap.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+  wrap.addEventListener('pointerdown', e => { if (e.target.closest('.map-hud')) return; wrap.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; lastD = 0; moved = 0; });
+  wrap.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const a = [...pts.values()], r = wrap.getBoundingClientRect();
+    if (a.length === 1) { if (last) { moved += Math.abs(a[0][0] - last[0]) + Math.abs(a[0][1] - last[1]); tx += a[0][0] - last[0]; ty += a[0][1] - last[1]; apply(); } last = a[0]; }
+    else { const dd = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (lastD) zoomAt(dd / lastD, (a[0][0] + a[1][0]) / 2 - r.left, (a[0][1] + a[1][1]) / 2 - r.top); lastD = dd; last = null; moved += 10; } });
+  const up = async e => {
+    const tap = e.type === 'pointerup' && moved < 6 && pts.size === 1; pts.delete(e.pointerId); last = null; lastD = 0; if (!tap) return;
+    if (placing && sel) { const r = wrap.getBoundingClientRect(), x = (e.clientX - r.left - tx) / s / W, y = (e.clientY - r.top - ty) / s / H;
+      if (x <= 0 || x >= 1 || y <= 0 || y >= 1) return; placing = false;
+      await locSaveOv(sel, {p: code, x: Math.round(x * 1e5) / 1e5, y: Math.round(y * 1e5) / 1e5}); T = locMerged(d, await locOv());
+      if (opts.tags && !opts.tags.includes(sel)) opts.tags.push(sel); pins(); info(); toast(`Posição de ${sel} salva neste aparelho.`); return; }
+    const pin = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-pin]');
+    if (pin) { sel = pin.dataset.pin; pins(); info(); }
+  };
+  wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+  ov.addEventListener('click', e => {
+    const k = e.target.closest('[data-k]')?.dataset.k, r = wrap.getBoundingClientRect();
+    if (k === 'close') return close();
+    if (k === 'zin') return zoomAt(1.5, r.width / 2, r.height / 2);
+    if (k === 'zout') return zoomAt(1 / 1.5, r.width / 2, r.height / 2);
+    if (k === 'fit') return fit();
+    if (k === 'place') { placing = !placing; hint.textContent = placing ? 'Toque no equipamento na planta' : d.pages[code].n; info(); return; }
+    if (k === 'sala') { const cur = T[sel]?.s || ''; promptSheet('Sala em campo', `Nome da sala de ${sel} (como está na obra)`, cur, 'Salvar', async v => { await locSaveOv(sel, {s: v}); T = locMerged(d, await locOv()); info(); toast('Sala salva neste aparelho.'); }); return; }
+    if (k === 'open') { const id = e.target.closest('[data-k]').dataset.id; ov.remove(); document.body.style.overflow = ''; go({name:'project', id}); return; }
+    const c = e.target.closest('[data-sel]'); if (c) { sel = c.dataset.sel; placing = false; const v = T[sel]; if (v.p && v.p !== code) load(v.p, [sel]); else { pins(); info(); if (v.p) focus([sel]); } }
+  });
+  window.addEventListener('resize', () => { if (ov.isConnected) apply(); });
+}
+
 /* ---------- backup ---------- */
 async function doBackup(){
   toast('Preparando backup…', 120000);
@@ -3727,7 +3908,7 @@ document.addEventListener('click', async e => {
     case 'lq-add': await lancAdd(id); break;
     case 'go-obra': { const ob = await pickObra(); if (ob) go({name:'obra', id: ob}); else go({name:'folder', id: null}); break; }
     case 'to-obra': { const p0 = await get('projects', id); const ob = p0 ? await obraOf(pid0(p0)) : null; if (ob) go({name:'obra', id: ob, pav: pid0(p0)}); else go({name:'folder', id: p0 ? pid0(p0) : null}); break; }
-    case 'ob-nav': menu('Menu', [{icon:'folderO', label:'Pastas (organizar clientes, obras e pavimentos)', run: () => go({name:'folder', id: null})},
+    case 'ob-nav': menu('Menu', [{icon:'map', label:'Localizar equipamento ou sala na planta', run: () => go({name:'loc', id: null})}, {icon:'folderO', label:'Pastas (organizar clientes, obras e pavimentos)', run: () => go({name:'folder', id: null})},
       {icon:'flag', label:'Pendências de todas as obras', run: () => go({name:'pend'})}, {icon:'more', label:'Ajustes (empresas, equipe, versão)', run: () => go({name:'more'})}]); break;
     case 'ob-addpav': promptSheet('Novo pavimento', 'Nome do pavimento', '', 'Criar', async name => { const f = {id: uid(), name, parentId: view.id, createdAt: Date.now()}; await put('folders', f); view.pav = f.id; render(); }); break;
     case 'ob-pav': view.pav = id; view.oz = 1; render(); break;
