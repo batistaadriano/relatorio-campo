@@ -1,1 +1,1 @@
-{"version": 37, "date": "02/12/2026", "notes": "Novo modo Localizar: busque o equipamento pelo TAG, pela sala ou abra a planta do pavimento e veja onde cada máquina está. Sala e posição podem ser corrigidas em campo."}
+{"version":27,"date":"07/12/2026","notes":"Importar equipamentos da planilha (cores = situação, sem duplicar nem alterar nada), Status da obra por andar, Resumo do Dia só com equipamentos concluídos e fotos em lote separando insuflamento/retorno."}

@@ -293,7 +293,6 @@ textarea.inp{min-height:120px;resize:vertical;line-height:1.5}
 .eqtabs{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:4;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:4px;padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
 .eqtabs button{min-height:40px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);padding:0 6px;line-height:1.15}
 .eqtabs button[aria-pressed="true"]{background:var(--accent);color:#fff}
-.mpanel .inp{color:#0F172A;font-weight:600;font-variant-numeric:tabular-nums}.mpanel .inp::placeholder{color:#64748B;font-weight:400}.mtag{display:flex;gap:8px;align-items:flex-end}.mtag .field{flex:1;margin:0}.mtag .btn{white-space:nowrap}.ambhead{display:flex;align-items:flex-end;gap:8px}.ambhead .field{flex:1}
 .vdevrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}.vdevrow .text-btn{margin-left:auto}
 .map-wrap .map-pin.st-ok{background:#16A34A}.map-wrap .map-pin.st-warn{background:#D97706}.map-wrap .map-pin.st-bad{background:#E11D48}
 .map-pin small{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;background:rgba(17,19,23,.9);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;white-space:nowrap;pointer-events:none;border:1px solid rgba(255,255,255,.15)}
@@ -382,6 +381,17 @@ label.lb,.lb{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:
 .lq{width:100%;min-width:54px;height:40px;border:1px solid #CBD5E1;border-radius:9px;padding:0 8px;font:600 14.5px ui-monospace,monospace;background:#F8FAFC;color:var(--text)}
 .lq:focus{outline:2px solid var(--cyan);background:#fff}.lq-tag{min-width:84px}
 .lqadd{display:flex;gap:6px;padding:10px 12px 14px}.lqadd select{flex:1;min-width:0;height:42px}.lqadd .btn{min-height:42px;flex:none}
+.pst{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:7px;margin-right:4px}.pst-lib{background:#FFF1D6;color:#B45309}.pst-ok{background:var(--ok-soft);color:var(--ok)}.pst-rep{background:#E0F2FE;color:#0369A1}.pst-none{background:var(--surface2);color:var(--muted)}
+.bkcard{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.bkcard.bk-mid{opacity:.85}.bkcard[class*="bk-"]{border-left:4px solid var(--line);padding-left:8px}.bkcard.bk-ins{border-left-color:#2563EB}.bkcard.bk-ret{border-left-color:#16A34A}.bkcard.bk-exa{border-left-color:#E11D48}.bkcard.bk-ext{border-left-color:#D97706}.bkcard.bk-amb{border-left-color:#0B3B60}.bkcard.bk-skip{border-left-color:#94A3B8}
+.bktag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:7px;color:#fff;background:#64748B}.bktag.bk-ins{background:#2563EB}.bktag.bk-ret{background:#16A34A}.bktag.bk-exa{background:#E11D48}.bktag.bk-ext{background:#D97706}.bktag.bk-amb{background:#0B3B60}.bkcard img{width:92px;height:92px;object-fit:cover;border-radius:12px;flex:none}.bkbody{flex:1;min-width:0}.bkbody>b{font-size:13px}
+.bkseg{margin:6px 0;grid-template-columns:repeat(3,1fr)!important}.bkseg button{min-height:34px;font-size:12px;padding:0 4px}
+.bkopt{display:flex;flex-direction:column;gap:6px;font-size:12.5px}.bkdup{display:flex;align-items:center;gap:6px}.bkdup button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);font-weight:800}
+.obbtn-s{background:var(--surface);color:var(--accent);border:1px solid var(--line)}
+.strow{border-top:1px solid var(--line)}.strow:first-child{border-top:0}.strow summary{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;list-style:none}.strow summary::-webkit-details-marker{display:none}
+.strow summary>span:first-child{flex:1;min-width:0}.strow b{display:block;font-size:14px}.strow small{font-size:12px;color:var(--muted)}
+.stbar{width:70px;height:7px;border-radius:4px;background:var(--surface2);overflow:hidden;flex:none}.stbar i{display:block;height:100%;background:var(--ok)}.stpct{width:38px;text-align:right;font-size:13px;flex:none}
+.steqs{display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 12px}.st-eq{font:600 11px ui-monospace,monospace;padding:3px 7px;border-radius:7px}.st-eq.s-done{background:var(--ok-soft);color:var(--ok)}.st-eq.s-prog{background:var(--warn-soft);color:#B45309}.st-eq.s-todo{background:var(--surface2);color:var(--muted)}
 .hidden{display:none!important}
 .ptitle{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin:0 0 12px}
 .tseg{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
@@ -434,23 +444,6 @@ label.lb,.lb{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:
 .map-bar .btn{flex:1 1 auto;min-height:40px;padding:0 12px;font-size:13.5px;color:#fff !important;white-space:nowrap;overflow:visible}
 .map-bar .btn.ghost{background:#1E232B !important;border-color:#3A414C !important;color:#fff !important}
 .map-bar .btn.primary{background:#1D5CFF !important;color:#fff !important}
-/* ---------- localizar (equipamento / sala / planta) ---------- */
-body[data-view="loc"]{padding-top:58px}
-.locmain{max-width:980px}
-.loc-seg{grid-template-columns:repeat(3,1fr)!important;margin-bottom:10px}
-.locfl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px;padding-bottom:4px}
-.locfl .chip{flex:none}
-.locgrp{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 4px 6px}
-.loctags{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:4px}.loctags i{font:700 11px ui-monospace,monospace;font-style:normal;background:var(--surface2);border-radius:6px;padding:1px 6px;color:var(--text)}
-.mrow .ppill{flex:none}
-.locmap .sk-top{gap:8px}.locmap .sk-top b{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lm-pg{max-width:42vw;min-height:38px;border-radius:10px;background:#1E232B;color:#fff;border:1px solid #333A46;padding:0 8px;font-size:13px}
-.map-pin.lmnt{background:#E11D48}.map-pin.lmq{background:#D97706}
-.lm-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.lm-chips button{flex:none;min-height:34px;padding:0 10px;border-radius:9px;background:#1E232B;color:#fff;font:700 12.5px ui-monospace,monospace;border:1px solid #333A46}
-.lm-chips button[aria-pressed="true"]{background:#00BCD4;color:#0B3B60;border-color:#00BCD4}.lm-chips button.nop{opacity:.6;border-style:dashed}
-.lm-info b{display:block;font:800 17px ui-monospace,monospace}.lm-info small{display:block;color:#AAB2C0;font-size:12.5px;line-height:1.4}
-.lm-warn{color:#FF8A9E!important;font-weight:600}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'light';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -460,6 +453,8 @@ body[data-view="loc"]{padding-top:58px}
 <div id="app"></div>
 <input type="file" id="in-cam" accept="image/*" capture="environment" class="sr" tabindex="-1">
 <input type="file" id="in-gal" accept="image/*" multiple class="sr" tabindex="-1">
+<input type="file" id="in-bulk" accept="image/*" multiple class="sr" tabindex="-1">
+<input type="file" id="in-eqx" accept=".xlsx,.xls" class="sr" tabindex="-1">
 <input type="file" id="in-sheet" accept=".xlsx,.xls,.csv,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" class="sr" tabindex="-1">
 <input type="file" id="in-backup" accept=".json,application/json" class="sr" tabindex="-1">
 <input type="file" id="in-logo" accept="image/*" class="sr" tabindex="-1">
@@ -537,15 +532,10 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 37, APP_DATE = '02/12/2026';
+const APP_VERSION = 27, APP_DATE = '07/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
-const put = async (n, v) => { if (n === 'items' && v?.id && /^vaz_\d+_(ins|ret|exa|ext)_\d+$/.test(v.step || '')) {
-  const old = await get(n, v.id), f = old?.fields || {}, next = v.fields || {};
-  if (f.v != null && String(f.v).trim() && String(f.v) !== String(next.v ?? '')) {
-    v.tabHistory = [...(old.tabHistory || []), {at: old.updatedAt || Date.now(), v:f.v, proj:f.proj ?? '', inst:f.inst ?? ''}].slice(-30);
-  }
-} if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
+const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
 async function putMany(n, arr){ if (SYNCED.includes(n)) arr.forEach(v => { v.mt = v.mt || Date.now(); }); await rawPutMany(n, arr); cloudPush(n, arr); }
 async function rawPutMany(n, arr){
   const d = await idb();
@@ -717,7 +707,6 @@ async function render(){
     else if (view.name === 'fill') await renderFill();
     else if (view.name === 'obra') await renderObra();
     else if (view.name === 'lanc') await renderLanc();
-    else if (view.name === 'loc') await renderLoc();
     setSaveState();
   } catch (e) {
     console.error(e);
@@ -725,9 +714,9 @@ async function render(){
   }
 }
 function tabsHtml(active){
-  const t = [['obra', 'Obra', I.grid], ['loc', 'Localizar', I.map], ['folder', 'Pastas', I.folderO], ['pend', 'Pendências', I.flag], ['more', 'Ajustes', I.more]];
+  const t = [['obra', 'Obra', I.grid], ['folder', 'Pastas', I.folderO], ['pend', 'Pendências', I.flag], ['more', 'Ajustes', I.more]];
   return `<header class="apphdr"><div class="apphdr-in">${OMNI_MARK}
-    <div class="apphdr-t"><small>OMNIFIELD · ALL-IN-ONE FIELD ENGINEERING</small><b>${({folder:'Pastas', pend:'Pendências', more:'Ajustes', home:'Início', loc:'Localizar'})[active] || ''}</b></div>
+    <div class="apphdr-t"><small>OMNIFIELD · ALL-IN-ONE FIELD ENGINEERING</small><b>${({folder:'Pastas', pend:'Pendências', more:'Ajustes', home:'Início'})[active] || ''}</b></div>
     <nav class="apphdr-nav">${t.map(([k, l, ic]) => `<button data-act="${k === 'obra' ? 'go-obra' : 'tab'}" data-tab="${k}" aria-current="${k === active ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav></div></header>`;
 }
 const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
@@ -879,7 +868,6 @@ async function renderMore(){
     <div class="ltitle"><div><h1>Mais</h1><p>Configurações e cópias de segurança</p></div></div>
     <div class="group">${row('company', I.case, 'Empresas e dados do relatório', 'Nome, logo, endereço, assinaturas e marca d’água de cada empresa', 'blue')}
       ${row('template', I.sheet, 'Baixar planilha modelo', 'Exemplo de colunas para importar')}</div>
-    ${accountPlanHtml()}
     <div class="sec"><h2>Aplicativo</h2></div>
     <div class="group">${row('version', I.save, 'Versão ' + APP_VERSION, 'Atualizada em ' + APP_DATE + ' · toque para verificar', 'blue')}
       ${row('grilles', I.sheet, 'Grelhas e difusores', 'Fórmulas dos fabricantes para a calculadora de vazão')}
@@ -893,7 +881,7 @@ async function renderMore(){
     <div class="sec"><h2>Backup</h2></div>
     <div class="group">${row('backup', I.save, 'Fazer backup de tudo', 'Salva pastas, relatórios e fotos num arquivo')}
       ${row('restore', I.upload, 'Restaurar backup', 'Traz os dados de outro aparelho')}</div>
-    <p class="hint" style="padding:0 4px">Os dados locais podem ser sincronizados quando a nuvem está conectada. Faça backup com frequência.</p>
+    <p class="hint" style="padding:0 4px">Os dados ficam guardados só neste aparelho. Faça backup com frequência.</p>
   </main>
   ${tabsHtml('more')}`;
 }
@@ -1460,7 +1448,6 @@ async function cloudBoot(){
     if (user) { cloud.on = true; cloud.email = user.email || cloud.email; startListeners(); pumpBlobs(); }
     else cloudOff();
     updateChip();
-    if (view.name === 'more') render();
   });
 }
 
@@ -2028,15 +2015,6 @@ async function openPlantMap(pid, opts = {}){
     tx = (r.width - natW * scale) / 2; ty = (r.height - natH * scale) / 2;
     applyTf();
   };
-  const focusPins = points => {
-    if (!points.length) return;
-    const r = wrap.getBoundingClientRect();
-    const xs = points.map(p => p.x), ys = points.map(p => p.y);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const fit = Math.min(r.width / natW, r.height / natH);
-    scale = Math.min(8, fit * 4, r.width * .65 / Math.max(1,(x1-x0)*natW), r.height * .65 / Math.max(1,(y1-y0)*natH));
-    tx = r.width / 2 - (x0+x1)/2 * natW * scale; ty = r.height / 2 - (y0+y1)/2 * natH * scale; applyTf();
-  };
   const zoomAt = (factor, cx, cy) => {
     const r = wrap.getBoundingClientRect(), px = cx ?? r.width / 2, py = cy ?? r.height / 2;
     const ns = Math.min(8, Math.max(0.2, scale * factor)), k = ns / scale;
@@ -2060,7 +2038,7 @@ async function openPlantMap(pid, opts = {}){
       ...projectPins(curProj()).filter(x => x.plantId === curPlant.id).map(x => ({...x, _src:'proj'}))
     ].filter(x => layer === 'all' || (layer === 'pend' ? x.t === 'pend' : x.t !== 'pend'));
     pinsEl.innerHTML = allPins.map((pin, idx) => {
-      const lbl = allItems.find(i => i.projectId === pin.pid && i.step === pin.key)?.fields?.tag || pin.label || pin.code || String(idx + 1);
+      const lbl = pin.label || pin.code || String(idx + 1);
       const pm = pin.key ? pinMeas(allItems.find(i => i.projectId === pin.pid && i.step === pin.key)) : {v: null, lvl: 'none'};
       const cls = (pin.t || '') + (pm.lvl !== 'none' ? ' st-' + pm.lvl : '') + (pin.t === 'pend' ? ' pd-' + pendLvl(allItems.find(i => i.id === pin.itemId)?.fields) : '');
       return `<button type="button" class="map-pin ${cls} ${pin.id === selPinId ? 'sel' : ''}" data-pin="${pin.id}" style="left:${pin.x * 100}%;top:${pin.y * 100}%">${esc(lbl)}${pm.v !== null ? `<small>${fmtN(pm.v, 0)} m³/h${pm.d !== null ? ' · ' + (pm.d > 0 ? '+' : '') + pm.d.toFixed(1).replace('.', ',') + '%' : ''}</small>` : ''}</button>`;
@@ -2074,9 +2052,7 @@ async function openPlantMap(pid, opts = {}){
       actEl.innerHTML = `<button class="btn primary" data-k="close-poly" ${polyDraft.length < 3 ? 'disabled' : ''}>Fechar área</button>
         <button class="btn ghost" data-k="clear-poly">Limpar cantos</button>`;
     } else if (sel) {
-      const it = allItems.find(i => i.projectId === sel.pid && i.step === sel.key), f = it?.fields || {}, pm = pinMeas(it);
-      const eq = folderEqs.find(x => x.id === sel.pid), amb = eq?.vazAmb?.[vazParse(sel.key)?.g];
-      hintEl.textContent = [f.tag || sel.label || 'Ponto', eq?.name, amb, sel.key ? `Projeto: ${f.proj ?? '—'} m³/h · Medido: ${pm.v === null ? '—' : fmtN(pm.v, 1)} m³/h · Desvio: ${pm.d === null ? '—' : pm.d.toFixed(1) + '%'} · ${({ok:'Conforme',warn:'Fora da tolerância',bad:'Fora da tolerância',none:'Não avaliado'})[pm.lvl]}` : (VZT[sel.t] || sel.note)].filter(Boolean).join(' · ');
+      hintEl.textContent = `${sel.label || 'Ponto'} · ${VZT[sel.t] || sel.note || 'Ponto marcado'}`;
       actEl.innerHTML = `${sel.key ? `<button class="btn primary" data-k="open-vaz-pin">Abrir medição</button>` : (sel.itemId ? `<button class="btn primary" data-k="open-pin-item">Abrir item</button>` : '')}
         <button class="btn ghost" data-k="del-pin" style="color:#FF6B5B">Excluir ponto</button>`;
     } else if (mode === 'fill') {
@@ -2225,7 +2201,7 @@ async function openPlantMap(pid, opts = {}){
     if (ptrs.size < 2) pinchStart = null;
     if (wasDrag) {
       dragPin = null;
-      if (moved) { await put('photos', curPlant); await put('projects', curProj()); } else if (mode === 'move') { focusPins([wasDrag.pin]); }
+      if (moved) { await put('photos', curPlant); await put('projects', curProj()); }
       return;
     }
     if (moved || ptrs.size > 0 || e.target.closest('.map-hud') || e.target.closest('.map-leg')) return;
@@ -2292,7 +2268,7 @@ async function openPlantMap(pid, opts = {}){
   $('#mp-eq', ov)?.addEventListener('change', async e => {
     activePid = e.target.value;
     items = (await byIdx('items', 'projectId', activePid)).sort(byOrder);
-    redrawAreas(); renderPins(); focusPins(plantPins().filter(x => x.pid === activePid));
+    redrawAreas(); renderPins();
   });
 
   ov.addEventListener('click', async e => {
@@ -2347,7 +2323,7 @@ async function openPlantMap(pid, opts = {}){
       const pin = plantPins().find(x => x.id === selPinId);
       if (pin?.key) {
         const vz = vazParse(pin.key);
-        const p = folderEqs.find(x => x.id === pin.pid) || curProj(), its = await byIdx('items', 'projectId', p.id);
+        const p = curProj(), its = await byIdx('items', 'projectId', p.id);
         const st = guideSteps(its, p);
         const stepIdx = st.findIndex(s => s.key === 'vaz_' + vz.g);
         closeMap();
@@ -2373,7 +2349,6 @@ async function openPlantMap(pid, opts = {}){
   });
 
   await loadPlant(curPlant);
-  if (!placeKey && !placePend && !placingItemId) focusPins(plantPins().filter(x => selPinId ? x.id === selPinId : x.pid === activePid));
 }
 
 
@@ -2384,11 +2359,11 @@ async function renderVazGroup(p, items, st, i, s){
   let html = '';
   for (const t of types) {
     const ns = mem.filter(m => vazParse(m.step).t === t).map(m => vazParse(m.step).n); const cnt = Math.max(1, ...ns, view['n' + g + t] || 0);
-    html += `<div class="vblk"><div class="vblk-t">${VZT[t]}</div>${t === 'ret' || t === 'exa' ? '<p class="hint" style="margin:-4px 2px 8px">Fluxo negativo automático: digite o valor sem o sinal “-”.</p>' : ''}`;
+    html += `<div class="vblk"><div class="vblk-t">${VZT[t]}</div>`;
     for (let n = 1; n <= cnt; n++) {
       const key = `vaz_${g}_${t}_${n}`, it = mem.find(m => m.step === key), fl = it?.fields || {};
       const phs = it ? (await Promise.all((it.photoIds || []).map(id => get('photos', id)))).filter(Boolean) : [], ref = `data-key="${key}"`;
-      const sst = stepState(it), ttl = fl.tag || (cnt > 1 ? (fl.local || VZT[t] + ' ' + n) : VZT[t] + ' ' + n), sub = [fl.local, fl.met === 'ane' ? 'Anemômetro' : '', fl.inst].filter(Boolean).join(' · ');
+      const sst = stepState(it), ttl = fl.tag || (cnt > 1 ? (fl.local || VZT[t] + ' ' + n) : VZT[t] + ' ' + n), sub = [fl.term, fl.local, fl.met === 'ane' ? 'Anemômetro' : '', fl.inst].filter(Boolean).join(' · ');
       html += `<div class="panel mpanel"><div class="mhead"><b>${esc(ttl)}</b>${fl.remed ? '<span class="remed">↻ Medir de novo</span>' : ''}<span class="lb st-${sst}" style="margin:0 0 0 auto">${ST_LABEL[sst]}</span>
           <button class="icon-btn sm" data-act="meas-menu" ${ref} aria-label="Mais opções da medição">${I.more}</button></div>
         ${sub ? `<p class="hint" style="margin:-2px 0 10px">${esc(sub)}</p>` : ''}
@@ -2397,10 +2372,7 @@ async function renderVazGroup(p, items, st, i, s){
         ${fl.met === 'ane' ? `<div class="field"><label class="lb">Velocidade média (m/s)</label><input class="inp gf" ${ref} data-k="vel" inputmode="decimal" value="${esc(fl.vel || '')}" placeholder="Ex.: 2,55"></div>` : ''}
         <div class="vdevrow"><span class="lb" style="margin:0">Desvio</span>${devPill(fl.proj, fl.v, key, fl.tol)}<button class="text-btn" data-act="pin-meas" ${ref}>📍 ${fl.pin ? 'Na planta (' + esc(fl.pin) + ')' : 'Marcar na planta'}</button></div>
         ${phs.length ? `<div class="gph">${phs.map(ph => `<div class="gphi"><img src="${phSrc(ph, true)}" alt="" data-act="phedit" data-id="${ph.id}"><span>${esc(phRead(ph) || 'Toque para registrar')}</span></div>`).join('')}</div>` : ''}
-        <span class="lb">Fotos das leituras</span>
-        <div class="row"><button class="btn ghost" data-act="cam-step" ${ref}>${I.cam}Tirar foto</button><button class="btn ghost" data-act="gal-step" ${ref}>${I.img}Galeria</button></div>
-        <div class="mtag" style="margin-top:12px"><div class="field"><label class="lb">TAG do terminal</label><input class="inp gf" ${ref} data-k="tag" value="${esc(fl.tag || '')}" placeholder="Ex.: DIF-1501"></div><button class="btn ghost" data-act="clone-meas" ${ref}>⧉ Clonar +1</button></div>
-        <div class="field" style="margin:12px 0 0"><span class="lb">Tipo de terminal</span><div class="seg tseg" style="flex-wrap:wrap">${TERMS.map(o => `<button data-act="set-term" ${ref} data-v="${o}" aria-pressed="${fl.term === o}">${o}</button>`).join('')}</div></div></div>
+        <div class="row"><button class="btn ghost" data-act="cam-step" ${ref}>${I.cam}Foto</button><button class="btn ghost" data-act="gal-step" ${ref}>${I.img}Galeria</button></div></div>
         ${phs.length || fl.met === 'ane' ? await calcHtml(p, it, phs, key) : ''}`;
     }
     html += `<button class="btn ghost block" data-act="add-meas" data-g="${g}" data-t="${t}" style="margin-bottom:12px">${I.plus}Mais uma medição de ${VZT[t].toLowerCase()}</button></div>`;
@@ -2418,10 +2390,12 @@ async function renderVazGroup(p, items, st, i, s){
   <main>
     <div class="gprog"><i style="width:${Math.round(done / st.length * 100)}%"></i></div>
     <div class="gsec">Vazão de ar · <span class="st-${state}">${ST_LABEL[state]}</span></div><div class="savechip" data-save></div>
-    <div class="ambhead"><div class="field"><label class="lb">Ambiente</label><input class="inp ambname" data-g="${g}" value="${esc(p.vazAmb?.[g] || '')}" placeholder="Ex.: Sala 1203 / Recepção"></div>
-      <button class="icon-btn" data-act="amb-menu" data-g="${g}" aria-label="Mais opções do ambiente" style="margin-bottom:16px">${I.more}</button></div>
-    ${(view.cascOpen || {})[g] ? await cascHtml(p, items, g) : ''}
+    <div class="gq">Medição de vazão por ambiente. Registre projeto, medida e as fotos das leituras de cada terminal. Leituras negativas (retorno, exaustão) são aceitas: o cálculo usa o valor absoluto.</div>
+    <div class="field"><label class="lb">Ambiente</label><input class="inp ambname" data-g="${g}" value="${esc(p.vazAmb?.[g] || '')}" placeholder="Ex.: Sala 1203 / Recepção"></div>
+    ${balHtml(p, mem, g)}
     ${ambHtml}
+    <button class="btn primary block" data-act="bulk-ph" data-g="${g}" style="margin-bottom:12px">${I.img}Várias fotos de uma vez (separar insuflamento / retorno)</button>
+    ${await cascHtml(p, items, g)}
     ${html}
     ${extra.length ? `<div class="row" style="margin-bottom:10px">${extra.map(t => `<button class="btn ghost" data-act="add-type" data-g="${g}" data-t="${t}">${I.plus}${VZT[t]}</button>`).join('')}</div>` : ''}
     <button class="btn ghost block" data-act="add-amb" style="margin-bottom:10px">${I.plus}Adicionar outro ambiente</button>
@@ -2858,18 +2832,6 @@ async function wmProcess(file){
 /* ---------- várias empresas (cada uma com dados separados) ---------- */
 const WS_ADMINS = ['batistaadrianorocha@gmail.com', 'adriano.batista@ferreiraneves.com.br'];
 const isWsAdmin = () => cloud.on && WS_ADMINS.includes((cloud.email || '').toLowerCase());
-/* Identificação visual do plano; não concede permissões no Firebase. */
-function accountPlan(){
-  const user = fb?.auth?.currentUser;
-  if (!user || !cloud.on || (user.email || '').toLowerCase() !== (cloud.email || '').toLowerCase()) return null;
-  return WS_ADMINS.includes((user.email || '').toLowerCase())
-    ? {name:'Enterprise', description:'Conta do desenvolvedor · acesso sem cobrança nesta fase'}
-    : {name:'Acesso atual', description:'Recursos existentes mantidos · planos comerciais ainda não implantados'};
-}
-function accountPlanHtml(){
-  const plan = accountPlan();
-  return plan ? `<div class="sec"><h2>Minha conta</h2></div><div class="group"><div class="lrow"><div class="main"><span class="ico blue">${I.case}</span><div class="txt"><div class="nm">Plano ${esc(plan.name)}</div><div class="mt">${esc(plan.description)}</div><div class="mt">${esc(cloud.email)}</div></div></div></div></div>` : '';
-}
 function wsList(){ try { return JSON.parse(localStorage.getItem('rc_ws') || '[]'); } catch (e) { return []; } }
 function wsSave(l){ try { localStorage.setItem('rc_ws', JSON.stringify(l)); } catch (e) {} }
 async function wsSheet(){
@@ -3034,10 +2996,11 @@ document.addEventListener('input', e => { if (!e.target.classList.contains('ambv
   const g = e.target.dataset.g, v = e.target.value; volT = setTimeout(async () => { const p = await get('projects', view.id); p.vazVol = {...(p.vazVol || {}), [g]: v}; await put('projects', p); }, 400); });
 document.addEventListener('change', e => { if (e.target.classList.contains('ambvol')) setTimeout(render, 500); });
 const dayKey = ts => { const d = new Date(ts || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-async function dailyText(ids, date){
-  const eqs = await collectReport(ids); let ok = 0, warn = 0, bad = 0; const out = [], groups = new Map();
+async function dailyText(ids, date, inclIncomplete){
+  const eqs = await collectReport(ids); let ok = 0, warn = 0, bad = 0, skipped = 0; const out = [], groups = new Map();
   const inDay = it => !date || dayKey(it.updatedAt || it.createdAt) === date;
   for (const e of eqs) {
+    if (!inclIncomplete && !eqComplete(e.p, e.items)) { if (e.items.some(inDay)) skipped++; continue; }
     const lines = [];
     for (const it of e.items.filter(inDay).sort(byOrder)) {
       const v = vazParse(it.step), f = it.fields || {};
@@ -3054,17 +3017,18 @@ async function dailyText(ids, date){
   }
   for (const [pav, ls] of groups) out.push(`*${pav.toUpperCase()}*`, ...ls, '');
   const d = date ? date.split('-').reverse().join('/') : 'todas as datas', obra = eqs[0]?.path.slice(0, 2).map(f => f.name).join(' · ') || '';
-  return [`*RESUMO DE CAMPO — ${d}*`, obra ? `*Obra:* ${obra}` : '', `*TAB:* ${ok} aprovados | ${warn} ajuste fino | ${bad} fora`, '----------------------------------', '', ...out].filter((l, i) => l !== '' || i > 3).join('\n').trim() || 'Nada registrado nesta data.';
+  return [`*RESUMO DE CAMPO — ${d}*`, obra ? `*Obra:* ${obra}` : '', `*TAB:* ${ok} aprovados | ${warn} ajuste fino | ${bad} fora`, '----------------------------------', '', ...out, skipped ? `_${skipped} equipamento(s) em andamento não entraram (ainda não concluídos)._` : ''].filter((l, i) => l !== '' || i > 3).join('\n').trim() || 'Nada registrado nesta data.';
 }
 async function dailySheet(ids, title){
   const today = dayKey(Date.now());
   const s = openSheet(`<h2>Resumo do Dia</h2><p class="hint" style="margin:-6px 0 12px">${esc(title || '')} · texto pronto para o grupo do WhatsApp</p>
     <div class="two"><div class="field"><label class="lb" for="rd-date">Data</label><input class="inp" type="date" id="rd-date" value="${today}"></div>
     <div class="field" style="display:flex;align-items:flex-end"><label class="check" style="margin:0"><input type="checkbox" id="rd-all">Todas as datas</label></div></div>
+    <label class="check"><input type="checkbox" id="rd-inc">Incluir equipamentos ainda não concluídos</label>
     <div class="field"><label class="lb" for="rd-txt">Texto (pode editar antes de enviar)</label><textarea class="inp" id="rd-txt" style="min-height:240px;font-family:ui-monospace,monospace;font-size:12.5px"></textarea></div>
     <div class="row"><button class="btn ghost" data-c="copy">Copiar</button><button class="btn primary" data-c="wa">Enviar no WhatsApp</button></div>`);
-  const upd = async () => { $('#rd-txt', s).value = await dailyText(ids, $('#rd-all', s).checked ? null : $('#rd-date', s).value); };
-  s.addEventListener('change', ev => { if (ev.target.id === 'rd-date' || ev.target.id === 'rd-all') upd(); });
+  const upd = async () => { $('#rd-txt', s).value = await dailyText(ids, $('#rd-all', s).checked ? null : $('#rd-date', s).value, $('#rd-inc', s).checked); };
+  s.addEventListener('change', ev => { if (['rd-date', 'rd-all', 'rd-inc'].includes(ev.target.id)) upd(); });
   s.addEventListener('click', async ev => { const b = ev.target.closest('[data-c]'); if (!b) return; const t = $('#rd-txt', s).value;
     if (b.dataset.c === 'copy') { try { await navigator.clipboard.writeText(t); toast('Resumo copiado. É só colar no WhatsApp.'); } catch (e) { $('#rd-txt', s).select(); document.execCommand('copy'); toast('Resumo copiado.'); } }
     if (b.dataset.c === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); });
@@ -3120,7 +3084,7 @@ async function renderObra(){
   const ids = await folderProjectIds(pav.id), projects = (await Promise.all(ids.map(id => get('projects', id)))).filter(Boolean).sort(byName);
   const items = (await Promise.all(ids.map(id => byIdx('items', 'projectId', id)))).flat();
   const counts = {}; for (const pv of pavs) counts[pv.id] = (await folderProjectIds(pv.id)).length;
-  const meas = items.filter(i => { const v = vazParse(i.step); return (v && v.t); }).map(i => ({i, ...pinMeas(i)}));
+  const meas = items.filter(i => { const v = vazParse(i.step); return (v && v.t) || (i.step || '').startsWith('hid_'); }).map(i => ({i, ...pinMeas(i)}));
   const withDev = meas.filter(m => m.d !== null), okN = withDev.filter(m => m.lvl === 'ok').length;
   const pends = items.filter(i => i.kind === 'pend'), abertas = pends.filter(i => i.fields?.st !== 'sanada');
   const plants = await plantsUp(pav.id), pl = plants.find(x => x.projectId === 'folder:' + pav.id) || plants[0];
@@ -3147,12 +3111,13 @@ async function renderObra(){
       <select class="obsel" aria-label="Escolher obra">${(await obrasList()).map(o => `<option value="${o.id}" ${o.id === obra.id ? 'selected' : ''}>${esc(o.cli ? o.name + ' · ' + o.cli : o.name)}</option>`).join('')}</select></div>
     ${path[0]?.logo?.d ? `<img class="clilogo" src="${path[0].logo.d}" alt="Logo do cliente">` : ''}
     <button class="btn obbtn-g" data-act="ob-daily" data-t="${esc(obra.name + ' · ' + pav.name)}">${I.text}<span>Resumo do Dia</span></button>
+    <button class="btn obbtn-s" data-act="ob-status">${I.grid}<span>Status da obra</span></button>
     <button class="btn obbtn-d" data-act="ob-pdf">${I.pdf}<span>Emitir PDF</span></button>
     <button class="icon-btn obmenu" data-act="ob-nav" aria-label="Menu">${I.more}</button></header>
   <nav class="obpavs"><span>PAVIMENTO:</span>${pavs.map(pv => `<button data-act="ob-pav" data-id="${pv.id}" aria-pressed="${pv.id === pav.id}">${esc(pv.name)} <i>${counts[pv.id]}</i></button>`).join('')}<button class="obaddpav" data-act="ob-addpav">+ Pavimento</button></nav>
   <main class="obmain">
     <div class="obhead"><div><h1>${esc(pav.name)}</h1><p>${esc(title)} · Critério TAB ±10%</p></div>
-      <div class="obstats"><span>TAB conforme: <b>${okN}/${withDev.length}</b> · Medidos: <b>${meas.filter(m => m.v !== null).length}/${meas.length}</b></span><span>Equipamentos: <b>${projects.length}</b></span><span>Pendências: <b class="bad">${abertas.length}</b></span></div></div>
+      <div class="obstats"><span>TAB: <b>${okN}/${withDev.length}</b></span><span>Equipamentos: <b>${projects.length}</b></span><span>Pendências: <b class="bad">${abertas.length}</b></span></div></div>
     <section class="obpanel">
       <div class="obbar"><div class="chips" style="margin:0">${[['all', 'Todos os pinos'], ['tab', 'TAB / Vazão'], ['pend', 'Pendências']].map(([k, l]) => `<button class="chip" data-act="ob-layer" data-f="${k}" aria-pressed="${layer === k}">${l}</button>`).join('')}</div>
         <div class="obzoom"><button data-act="ob-zoom" data-d="-0.5">−</button><span>${Math.round(oz * 100)}%</span><button data-act="ob-zoom" data-d="0.5">+</button>
@@ -3165,7 +3130,7 @@ async function renderObra(){
       <div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn obbtn-t" data-act="lanc-pav">${I.sheet}<span>Lançar medições</span></button><button class="btn obbtn-t" data-act="new-report">${I.plus}<span>Novo equipamento</span></button></div></div>
       ${projects.map(p => { const its = items.filter(i => i.projectId === p.id), ms = its.filter(i => vazParse(i.step)?.t || (i.step || '').startsWith('hid_')).map(pinMeas).filter(m => m.d !== null);
         const okc = ms.filter(m => m.lvl === 'ok').length, pc = its.filter(i => i.kind === 'pend' && i.fields?.st !== 'sanada').length;
-        return `<button class="obrow" data-act="open-project" data-id="${p.id}"><span class="obeq">${I.clip}</span><span><b>${esc(p.name)}</b><small>${esc(tplOf(p).name)}${ms.length ? ' · TAB ' + okc + '/' + ms.length : ''}${pc ? ' · ' + pc + ' pendência(s)' : ''}</small></span>${chev}</button>`; }).join('') || '<p class="hint" style="padding:0 16px 16px">Nenhum equipamento neste pavimento.</p>'}</section>
+        return `<button class="obrow" data-act="open-project" data-id="${p.id}"><span class="obeq">${I.clip}</span><span><b>${esc(p.name)}</b><small>${p.planStatus ? `<span class="pst pst-${p.planStatus}">${PLAN_ST[p.planStatus]}</span> ` : ''}${esc(tplOf(p).name)}${ms.length ? ' · TAB ' + okc + '/' + ms.length : ''}${pc ? ' · ' + pc + ' pendência(s)' : ''}</small></span>${chev}</button>`; }).join('') || '<p class="hint" style="padding:0 16px 16px">Nenhum equipamento neste pavimento.</p>'}</section>
     ${casc.length ? `<section class="obpanel"><div class="obsec"><b>Efeito cascata &amp; pressão diferencial (ΔP)</b><small>Sequência de referência entre ambientes adjacentes</small></div>
       ${casc.map((c, k) => `<button class="obrow" data-act="mopen" data-id="${c.i.id}"><span class="obn">${k + 1}</span><span><b>${esc(c.r.ref || c.amb)}</b><small>${esc(c.amb)} · Critério exigido: ${esc(c.r.crit || '—')} Pa</small></span>
         <span class="obdp"><small>ΔP medido</small><b>${esc(c.r.v || '—')} Pa</b></span><span class="mdev d-${c.st === null ? 'none' : c.st ? 'ok' : 'bad'}">${c.st === null ? '—' : c.st ? 'OK' : 'Fora'}</span></button>`).join('')}</section>` : ''}
@@ -3230,7 +3195,6 @@ async function measSheet(key){
     <div class="field"><span class="lb">Método de medição</span><div class="seg tseg">${[['bal', 'Balômetro (m³/h)'], ['ane', 'Anemômetro (m/s × Ak)']].map(([k, l]) => `<button data-ms="met" data-v="${k}" aria-pressed="${(f.met || 'bal') === k}">${l}</button>`).join('')}</div></div>
     <div class="field"><label class="lb">Instrumento utilizado</label><select class="inp" id="ms-inst"><option value="">—</option>${inst.map(x => `<option ${f.inst === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
       ${inst.length ? '' : '<p class="hint" style="margin:6px 0 0">Cadastre os instrumentos em Ajustes → Empresas e dados do relatório.</p>'}</div>
-    ${(it.tabHistory || []).length ? `<details style="margin:12px 0"><summary>Histórico de vazão (${it.tabHistory.length})</summary>${it.tabHistory.slice().reverse().map(h => `<p class="hint">${esc(fmtDate(h.at))} · ${esc(h.v)} m³/h · Projeto: ${esc(h.proj)} · ${esc(h.inst)}</p>`).join('')}</details>` : ''}
     <div class="row"><button class="btn ghost" data-ms="clone">⧉ Clonar +1</button><button class="btn ghost" data-ms="del" style="color:var(--bad)">${I.trash}Excluir medição</button></div>`);
   const save = async patch => { const x = await get('items', it.id); x.fields = {...(x.fields || {}), ...patch}; x.updatedAt = Date.now(); await put('items', x); };
   s.addEventListener('change', async ev => { if (ev.target.id === 'ms-remed') await save({remed: ev.target.checked}); if (ev.target.id === 'ms-inst') await save({inst: ev.target.value}); });
@@ -3300,6 +3264,149 @@ document.addEventListener('input', e => { const el = e.target; if (!el.classList
   clearTimeout(lqT[k]); lqT[k] = setTimeout(async () => { const it = await get('items', el.dataset.id); if (!it) return; it.fields = {...(it.fields || {}), [el.dataset.k]: el.value}; it.updatedAt = Date.now(); await put('items', it); }, 350); });
 document.addEventListener('keydown', e => { const el = e.target; if (e.key !== 'Enter' || !el.classList || !el.classList.contains('lq')) return; e.preventDefault();
   const all = [...document.querySelectorAll(`.lq[data-k="${el.dataset.k}"]`)], i = all.indexOf(el); if (all[i + 1]) all[i + 1].focus(); else el.blur(); });
+
+/* ---------- equipamento concluído (para o Resumo do Dia) ---------- */
+function eqComplete(p, items){
+  if (!tplOf(p).guided) return items.length > 0;
+  const st = guideSteps(items, p); return st.length > 0 && st.every(s => doneOf(s, items));
+}
+
+/* ---------- status da obra: resumo por andar ---------- */
+function eqState(p, items){
+  if (eqComplete(p, items)) return 'done';
+  const started = items.some(i => (i.photoIds || []).length || Object.entries(i.fields || {}).some(([k, v]) => !['proj', 'tag', 'term', 'grelha', 'met', 'tol', 'inst', 'local'].includes(k) && String(v || '').trim()));
+  return started ? 'prog' : 'todo';
+}
+async function obraStatus(obraId){
+  const folders = await getAll('folders'), obra = folders.find(f => f.id === obraId), pavs = folders.filter(f => f.parentId === obraId);
+  const ord = f => { const k = floorKey(f.name), n = parseInt(k) || 0; return /S$/.test(k) ? -n : k === 'TE' ? 0 : /P$/.test(k) ? n : 999; };
+  pavs.sort((a, b) => ord(b) - ord(a));
+  const rows = [], tot = {n:0, done:0, prog:0, todo:0, pend:0};
+  for (const pv of pavs) {
+    const ids = await folderProjectIds(pv.id); if (!ids.length) continue;
+    const r = {name: pv.name, n:0, done:0, prog:0, todo:0, pend:0, lib:0, rep:0, eqs:[]};
+    for (const id of ids) { const p = await get('projects', id); if (!p) continue; const its = await byIdx('items', 'projectId', id), st = eqState(p, its);
+      r.n++; r[st]++; r.pend += its.filter(i => i.kind === 'pend' && i.fields?.st !== 'sanada').length; if (p.planStatus === 'lib') r.lib++; if (p.planStatus === 'rep') r.rep++; r.eqs.push({name: p.name, st}); }
+    ['n', 'done', 'prog', 'todo', 'pend'].forEach(k => tot[k] += r[k]); rows.push(r);
+  }
+  return {obra, rows, tot};
+}
+function obraStatusText(d){
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—', hoje = new Date().toLocaleDateString('pt-BR');
+  const L = [`*STATUS DA OBRA — ${d.obra?.name || ''}*`, `_${hoje}_`, '',
+    `*Total:* ${d.tot.n} equipamentos · ✅ ${d.tot.done} concluídos (${pct(d.tot.done, d.tot.n)}) · 🔄 ${d.tot.prog} em andamento · ⏳ ${d.tot.todo} não iniciados${d.tot.pend ? ' · 🔴 ' + d.tot.pend + ' pendências abertas' : ''}`, ''];
+  d.rows.forEach(r => L.push(`*${r.name}:* ${r.n} equip. · ✅ ${r.done} · 🔄 ${r.prog} · ⏳ ${r.todo}${r.pend ? ' · 🔴 ' + r.pend + ' pend.' : ''}${r.done === r.n ? ' — *andar finalizado*' : r.lib ? ' — ' + r.lib + ' liberado(s) para teste' : ''}`));
+  return L.join('\n');
+}
+async function obraStatusSheet(obraId){
+  const d = await obraStatus(obraId), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const s = openSheet(`<h2>Status da obra</h2><p class="hint" style="margin:-6px 0 12px">${esc(d.obra?.name || '')} · concluído = todas as etapas marcadas do equipamento preenchidas</p>
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi k-none"><b>${d.tot.n}</b><span>Equipamentos</span></div><div class="kpi k-ok"><b>${d.tot.done}</b><span>Concluídos</span></div>
+      <div class="kpi k-warn"><b>${d.tot.prog}</b><span>Em andamento</span></div><div class="kpi k-none"><b>${d.tot.todo}</b><span>Não iniciados</span></div></div>
+    <div class="mlist" style="margin:10px 0">${d.rows.map(r => `<details class="strow"><summary><span><b>${esc(r.name)}</b><small>${r.n} equip. · ✅ ${r.done} · 🔄 ${r.prog} · ⏳ ${r.todo}${r.pend ? ' · 🔴 ' + r.pend + ' pend.' : ''}</small></span>
+      <span class="stbar"><i style="width:${pct(r.done, r.n)}%"></i></span><b class="stpct">${pct(r.done, r.n)}%</b></summary>
+      <div class="steqs">${r.eqs.map(e => `<span class="st-eq s-${e.st}">${esc(e.name)}</span>`).join('')}</div></details>`).join('') || '<p class="hint" style="padding:12px">Nenhum equipamento nesta obra.</p>'}</div>
+    <div class="row"><button class="btn ghost" data-c="copy">Copiar resumo</button><button class="btn primary" data-c="wa">Enviar no WhatsApp</button></div>`);
+  s.addEventListener('click', async ev => { const b = ev.target.closest('[data-c]'); if (!b) return; const t = obraStatusText(d);
+    if (b.dataset.c === 'copy') { try { await navigator.clipboard.writeText(t); toast('Resumo copiado.'); } catch (e) { toast('Não foi possível copiar.'); } }
+    if (b.dataset.c === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); });
+}
+/* ---------- importar equipamentos da planilha (cores = situação) ---------- */
+const PLAN_ST = {lib:'Liberado', ok:'Concluído', rep:'Reprovado', none:'Sem cor'};
+const deac = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+function floorKey(name){ const u = deac(name), pc = /\(([^)]+)\)/.exec(u); if (pc) { const c = pc[1].replace(/\s/g, ''); if (/^(\d+[PS]|TE)$/.test(c)) return c; }
+  const d = (u.match(/\d+/) || [''])[0]; if (/SUBSOLO|\bSS\b|\b\d+\s*S\b/.test(u)) return (d || '1') + 'S'; if (/TERREO|^TE\b/.test(u)) return 'TE'; if (/COBERT/.test(u)) return 'COB'; return d ? d + 'P' : u.replace(/[^A-Z0-9]/g, ''); }
+function eqKey(name){ const tk = deac(name).split(/[^A-Z0-9]+/).filter(Boolean); if (tk.length < 2) return deac(name).replace(/[^A-Z0-9]/g, '');
+  const type = tk.find(t => /^[A-Z]+$/.test(t)) || '', fl = tk.find(t => /^(\d+P|\d+SS?|TE|T)$/.test(t)) || '', num = tk.filter(t => /^\d+$/.test(t)).map(Number).pop();
+  return [type, fl.replace(/^(\d+)SS$/, '$1S').replace(/^T$/, 'TE'), num ?? ''].join('|'); }
+const planColor = rgb => { const c = String(rgb || '').slice(-6).toUpperCase(); if (c.length < 6) return 'none'; const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+  if (r > 200 && g > 140 && g < 215 && b < 80) return 'lib'; if (g > 150 && r < 180 && b < 120 && g - b > 60) return 'ok'; if (b > 180 && r < 100) return 'rep'; return 'none'; };
+let eqxTarget = null;
+function eqxPick(obraId){ if (!window.XLSX) { toast('O leitor de planilhas não carregou. Abra o app com internet uma vez.'); return; } eqxTarget = obraId; const i = $('#in-eqx'); i.value = ''; i.click(); }
+async function eqxRead(file){
+  const wb = XLSX.read(await file.arrayBuffer(), {type:'array', cellStyles:true}), ws = wb.Sheets[wb.SheetNames[0]], rg = XLSX.utils.decode_range(ws['!ref']), out = [];
+  for (let c = rg.s.c; c <= rg.e.c; c++) {
+    const h = ws[XLSX.utils.encode_cell({r: rg.s.r, c})]; if (!h || !String(h.v || '').trim()) continue;
+    for (let r = rg.s.r + 1; r <= rg.e.r; r++) { const cell = ws[XLSX.utils.encode_cell({r, c})]; if (!cell || cell.f || cell.t !== 's') continue;
+      const tag = String(cell.v).trim(); if (!tag || !/[A-Za-z].*\d|\d.*[A-Za-z]/.test(tag)) continue;
+      out.push({pav: String(h.v).trim(), tag, st: planColor(cell.s?.fgColor?.rgb)}); }
+  }
+  return out;
+}
+const pavNice = h => { const base = h.replace(/\s*\([^)]*\)\s*/g, '').trim(); return /^\d+\s*[ºo°]?$/i.test(base) ? base.replace(/\s/g, '') + ' Pavimento' : base.charAt(0).toUpperCase() + base.slice(1); };
+async function eqxSheet(file){
+  const obraId = eqxTarget; let rows;
+  try { rows = await eqxRead(file); } catch (e) { toast('Não foi possível ler a planilha: ' + e.message, 5000); return; }
+  if (!rows.length) { toast('Nenhum equipamento encontrado na planilha.'); return; }
+  const folders = await getAll('folders'), obra = folders.find(f => f.id === obraId), pavs = folders.filter(f => f.parentId === obraId);
+  const ids = await folderProjectIds(obraId), have = new Set((await Promise.all(ids.map(id => get('projects', id)))).filter(Boolean).map(p => eqKey(p.name)));
+  const cnt = st => { const all = rows.filter(r => r.st === st); return {all: all.length, nw: all.filter(r => !have.has(eqKey(r.tag))).length}; };
+  const pavNew = [...new Set(rows.filter(r => !have.has(eqKey(r.tag))).map(r => r.pav))].filter(h => !pavs.some(f => floorKey(f.name) === floorKey(h)));
+  const s = openSheet(`<h2>Importar equipamentos</h2><p class="hint" style="margin:-6px 0 12px">Obra: <b>${esc(obra?.name || '')}</b> · ${rows.length} equipamentos na planilha. <b>Nada que já existe é alterado</b>: equipamentos com o mesmo nome são ignorados.</p>
+    ${['lib', 'ok', 'rep', 'none'].map(st => { const c = cnt(st); return `<label class="check"><input type="checkbox" data-st="${st}" checked><span><span class="pst pst-${st}">${PLAN_ST[st]}</span> ${c.all} na planilha · <b>${c.nw} novos</b> · ${c.all - c.nw} já existem</span></label>`; }).join('')}
+    ${pavNew.length ? `<p class="hint">Pavimentos que serão criados: ${pavNew.map(h => esc(pavNice(h))).join(', ')}</p>` : ''}
+    <button class="btn primary block" data-c="go">Criar equipamentos selecionados</button>`);
+  s.addEventListener('click', async ev => { if (!ev.target.closest('[data-c="go"]')) return;
+    const sel = [...s.querySelectorAll('[data-st]:checked')].map(x => x.dataset.st), todo = rows.filter(r => sel.includes(r.st) && !have.has(eqKey(r.tag)));
+    closeSheet(); if (!todo.length) { toast('Nenhum equipamento novo para criar.'); return; }
+    toast(`Criando ${todo.length} equipamentos…`, 60000); const fmap = new Map(pavs.map(f => [floorKey(f.name), f])); let n = 0;
+    for (const r of todo) { const k = eqKey(r.tag); if (have.has(k)) continue;
+      let f = fmap.get(floorKey(r.pav)); if (!f) { f = {id: uid(), name: pavNice(r.pav), parentId: obraId, createdAt: Date.now()}; await put('folders', f); fmap.set(floorKey(r.pav), f); }
+      const p = await createProject(r.tag, f.id); p.template = 'hvac'; if (r.st !== 'none') p.planStatus = r.st; await put('projects', p); have.add(k); n++; }
+    hideToast(); toast(`${n} equipamentos criados. Nada existente foi alterado.`, 5000); render(); });
+}
+document.addEventListener('change', e => { if (e.target.id === 'in-eqx' && e.target.files[0]) eqxSheet(e.target.files[0]); });
+/* ---------- várias fotos de uma vez: separar insuflamento / retorno ---------- */
+let bulkG = 1;
+const BK_T = [['ins', 'INS'], ['ret', 'RET'], ['exa', 'EXA'], ['ext', 'AEX'], ['amb', 'Ambiente'], ['skip', 'Ignorar']];
+const BK_L = {ins:'Insuflamento', ret:'Retorno', exa:'Exaustão', ext:'Ar externo', amb:'Foto do ambiente', skip:'Ignorada'};
+function bulkSheet(files){
+  const st = files.map(f => ({f, url: URL.createObjectURL(f), g: null})), groups = [];   // groups: {t, dup, idx:[...]}
+  const gOf = i => groups.find(G => G.idx.includes(i));
+  const num = G => { const same = groups.filter(x => x.t === G.t && !['amb', 'skip'].includes(x.t)); return same.indexOf(G) + 1; };
+  const draw = () => st.map((x, i) => { const G = gOf(i), last = G && G.idx[G.idx.length - 1] === i, first = G && G.idx[0] === i;
+    return `<div class="bkcard ${G ? 'bk-' + G.t : ''} ${G && !last ? 'bk-mid' : ''}"><img src="${x.url}" alt=""><div class="bkbody">
+      <b>Foto ${i + 1}</b>${G ? ` <span class="bktag bk-${G.t}">${BK_L[G.t]}${num(G) ? ' ' + num(G) : ''}${G.idx.length > 1 ? ' · foto ' + (G.idx.indexOf(i) + 1) + ' de ' + G.idx.length : ''}</span>` : ''}
+      ${!G || last ? `<div class="seg tseg bkseg">${BK_T.map(([k, l]) => `<button data-i="${i}" data-t="${k}" aria-pressed="${G?.t === k}">${l}</button>`).join('')}</div>` : ''}
+      ${G && last ? `<div class="bkopt">${['ins', 'ret', 'exa', 'ext'].includes(G.t) && G.idx.length === 1 ? `<span class="bkdup">Vale para <button data-dup="${i}" data-d="-1">−</button><b>${G.dup}</b><button data-dup="${i}" data-d="1">+</button> ${G.dup > 1 ? 'terminais (duplica)' : 'terminal'}</span>` : ''}
+        <button class="text-btn" data-undo="${i}">✕ Desfazer esta marcação</button></div>` : ''}</div></div>`; }).join('');
+  const free = () => st.filter((x, i) => !gOf(i)).length;
+  const s = openSheet(`<h2>Separar ${files.length} fotos</h2><p class="hint" style="margin:-6px 0 10px">Toque no tipo na <b>última foto de cada terminal</b>: ela junta todas as anteriores ainda não marcadas. Anemômetro com 8 fotos do mesmo ponto → marque só a 8ª. Uma foto por terminal → marque uma por uma.</p>
+    <div id="bk-list">${draw()}</div><p class="hint" id="bk-free"></p><button class="btn primary block" data-c="go" style="margin-top:8px">Distribuir as fotos</button>`);
+  const redraw = () => { $('#bk-list', s).innerHTML = draw(); const n = free(); $('#bk-free', s).textContent = n ? `${n} foto(s) ainda sem marcação: serão ignoradas.` : ''; };
+  redraw();
+  s.addEventListener('click', async ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.t) { const i = +b.dataset.i, G = gOf(i);
+      if (G) { G.t = b.dataset.t; redraw(); return; }
+      let j = i; while (j > 0 && !gOf(j - 1)) j--;
+      const idx = []; for (let k = j; k <= i; k++) idx.push(k);
+      groups.push({t: b.dataset.t, dup: 1, idx}); groups.sort((x, y) => x.idx[0] - y.idx[0]); redraw(); return; }
+    if (b.dataset.undo) { const G = gOf(+b.dataset.undo); groups.splice(groups.indexOf(G), 1); redraw(); return; }
+    if (b.dataset.dup) { const G = gOf(+b.dataset.dup); G.dup = Math.max(1, Math.min(6, G.dup + +b.dataset.d)); redraw(); return; }
+    if (b.dataset.c !== 'go') return;
+    if (!groups.length) { toast('Marque pelo menos uma foto.'); return; }
+    closeSheet(); toast('Distribuindo as fotos…', 60000);
+    const pid = view.id, g = bulkG, its = await byIdx('items', 'projectId', pid), used = new Set(), nextN = {};
+    const freeSlots = t => its.filter(i => { const v = vazParse(i.step); return v && v.g === g && v.t === t && !(i.photoIds || []).length && !used.has(i.step); }).sort(byOrder);
+    const slot = async t => { const f = freeSlots(t)[0]; if (f) { used.add(f.step); return f.step; }
+      if (nextN[t] === undefined) nextN[t] = Math.max(0, ...its.map(i => vazParse(i.step)).filter(v => v && v.g === g && v.t === t).map(v => v.n)); nextN[t]++;
+      const key = `vaz_${g}_${t}_${nextN[t]}`; used.add(key); return key; };
+    let n = 0, terms = 0;
+    for (const G of groups) {
+      const fs = G.idx.map(i => st[i].f); if (G.t === 'skip') continue;
+      if (G.t === 'amb') { const it = await ensureStepItem(pid, 'vamb_' + g); await addPhotos(it.id, fs); n += fs.length; continue; }
+      const keys = []; for (let k = 0; k < G.dup; k++) keys.push(await slot(G.t));
+      const first = await ensureStepItem(pid, keys[0]);
+      for (const [k, key] of keys.entries()) { const it = await ensureStepItem(pid, key);
+        if (k) { const f0 = first.fields || {}; it.fields = {...(it.fields || {}), term: f0.term || it.fields?.term || '', met: f0.met || '', grelha: f0.grelha || '', proj: it.fields?.proj || f0.proj || ''}; await put('items', it); }
+        await addPhotos(it.id, fs); terms++; }
+      n += fs.length;
+    }
+    st.forEach(x => URL.revokeObjectURL(x.url)); hideToast(); toast(`${n} fotos em ${terms} terminal(is). Preencha projeto e medido em cada card.`, 5000); render();
+  });
+}
+document.addEventListener('change', e => { if (e.target.id === 'in-bulk' && e.target.files.length) bulkSheet([...e.target.files]); });
 /* ---------- empresa ---------- */
 async function companySheet(pid){
   const c = await getCompany(pid);
@@ -3659,169 +3766,6 @@ async function makePdf(pid, opts){
   } catch (e) { console.error(e); toast('Falha ao gerar o PDF: ' + e.message, 4000); }
 }
 
-/* ---------- localizar equipamento / sala na planta ---------- */
-const LOC_BASE = 'localizacao/';
-let locData = null, locLoading = null;
-async function locLoad(){
-  if (locData) return locData;
-  if (!locLoading) locLoading = fetch(LOC_BASE + 'data.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-  try { locData = await locLoading; } catch (e) { locLoading = null; throw e; }
-  return locData;
-}
-async function locOv(){ return (await getSetting('loc_ov')) || {}; }
-async function locSaveOv(tag, patch){ const ov = await locOv(); ov[tag] = {...(ov[tag] || {}), ...patch, at: Date.now()}; await setSetting('loc_ov', ov); }
-const locNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-function locMerged(d, ov){ const out = {}; for (const [t, v] of Object.entries(d.tags)) { const o = ov[t] || {}; out[t] = {...v, ...o}; if (o.p) delete out[t].q; } return out; }
-const LOC_PIN = t => t.nt ? 'lmnt' : (!t.p ? '' : t.q ? 'lmq' : 'ins');
-
-async function renderLoc(){
-  curFolderId = null;
-  let d;
-  try { d = await locLoad(); } catch (e) {
-    app.innerHTML = `<main><div class="ltitle"><div><h1>Localizar</h1><p>Equipamentos e salas na planta</p></div></div>
-      <div class="group"><div class="empty-state"><span class="ico blue">${I.map}</span><b>Dados de localização não encontrados</b>
-      <p>Coloque a pasta “localizacao” junto do index.html no site.</p><p class="hint">${esc(e.message)}</p></div></div></main>${tabsHtml('loc')}`;
-    return;
-  }
-  const T = locMerged(d, await locOv());
-  const mode = view.lm || 'tag';
-  const ph = {tag:'Buscar TAG ou sala (ex.: FCT-5P-05)', sala:'Buscar sala (ex.: Cirurgia 04, Leito)', planta:'Buscar pavimento'}[mode];
-  app.innerHTML = `
-  <main class="locmain">
-    <div class="ltitle"><div><h1>Localizar</h1><p>${esc(d.obra || '')} · ${Object.keys(T).length} equipamentos</p></div></div>
-    <div class="seg tseg loc-seg" role="group" aria-label="Buscar por">
-      ${[['tag', 'Equipamento'], ['sala', 'Sala'], ['planta', 'Planta']].map(([k, l]) => `<button data-lm="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
-    <input class="inp" id="loc-q" type="search" placeholder="${esc(ph)}" value="${esc(view.lq || '')}" autocomplete="off" enterkeyhint="search">
-    ${mode !== 'planta' ? `<div class="locfl" role="group" aria-label="Pavimento"><button class="chip" data-lf="" aria-pressed="${!view.lf}">Todos</button>${d.floors.map(f => `<button class="chip" data-lf="${esc(f.f)}" aria-pressed="${view.lf === f.f}">${esc(f.n.replace(' Pavimento', ''))}</button>`).join('')}</div>` : '<div style="height:12px"></div>'}
-    <div id="loc-list"></div>
-  </main>
-  ${tabsHtml('loc')}`;
-  const list = $('#loc-list');
-  const draw = () => {
-    const q = locNorm(view.lq || ''), lf = view.lf || '';
-    const floors = d.floors.filter(f => !lf || f.f === lf || mode === 'planta');
-    let html = '';
-    if (mode === 'tag') {
-      let n = 0;
-      for (const f of floors) {
-        const ts = f.tags.filter(t => !q || locNorm(t).includes(q) || locNorm(T[t].s).includes(q));
-        if (!ts.length) continue;
-        html += `<div class="locgrp">${esc(f.n)}</div><div class="mlist">` + ts.slice(0, 400).map(t => { const v = T[t]; n++;
-          const pill = v.el ? '<span class="ppill pp-Normal">Eliminado</span>' : v.nt ? '<span class="ppill pp-Urgente">Sem TAB ar</span>' : !v.p ? '<span class="ppill pp-Alta">Sem posição</span>' : '';
-          return `<button class="mrow" data-lt="${esc(t)}"><span class="mtxt"><b>${esc(t)}</b><span>${esc([v.s, v.k].filter(Boolean).join(' · ') || '—')}</span></span>${pill}${chev}</button>`; }).join('') + '</div>';
-      }
-      if (!n) html = `<div class="group"><div class="empty-state"><b>Nada encontrado</b><p>Confira o TAG ou troque o pavimento.</p></div></div>`;
-    } else if (mode === 'sala') {
-      const groups = new Map();
-      for (const f of floors) for (const t of f.tags) { const v = T[t]; if (!v.s) continue; if (q && !locNorm(v.s).includes(q) && !locNorm(t).includes(q)) continue;
-        const k = f.f + '|' + v.s; if (!groups.has(k)) groups.set(k, {f, s: v.s, tags: []}); groups.get(k).tags.push(t); }
-      let cur = '';
-      for (const g of [...groups.values()]) {
-        if (g.f.f !== cur) { if (cur) html += '</div>'; cur = g.f.f; html += `<div class="locgrp">${esc(g.f.n)}</div><div class="mlist">`; }
-        html += `<button class="mrow" data-ls="${esc(g.f.f + '|' + g.s)}"><span class="mtxt"><b style="font-family:inherit">${esc(g.s)}</b><span class="loctags">${g.tags.map(t => `<i>${esc(t)}</i>`).join('')}</span></span>${chev}</button>`;
-      }
-      if (cur) html += '</div>';
-      if (!html) html = `<div class="group"><div class="empty-state"><b>Nenhuma sala encontrada</b><p>O nome pode estar diferente do projeto. Busque pelo TAG e use “Editar sala”.</p></div></div>`;
-    } else {
-      const cnt = {}; for (const v of Object.values(T)) if (v.p) cnt[v.p] = (cnt[v.p] || 0) + 1;
-      const pages = Object.entries(d.pages).filter(([c, p]) => !q || locNorm(p.n).includes(q) || locNorm(c).includes(q));
-      html = `<div class="mlist">` + pages.map(([c, p]) => `<button class="mrow" data-lp="${esc(c)}"><span class="mbadge t-hid">${esc(c.split('-')[1])}</span><span class="mtxt"><b style="font-family:inherit">${esc(p.n)}</b><span>${cnt[c] || 0} equipamentos marcados</span></span>${chev}</button>`).join('') + '</div>';
-    }
-    list.innerHTML = html;
-  };
-  draw();
-  const qi = $('#loc-q');
-  let qt; qi.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { view.lq = qi.value; draw(); }, 120); });
-  qi.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = locNorm(qi.value).trim(); if (mode === 'tag' && T[v]) locMap({tags:[v], title: v}); else list.querySelector('[data-lt],[data-ls],[data-lp]')?.click(); });
-  app.querySelector('.locmain').addEventListener('click', e => {
-    const m = e.target.closest('[data-lm]'); if (m) { view.lm = m.dataset.lm; view.lq = ''; render(); return; }
-    const f = e.target.closest('[data-lf]'); if (f) { view.lf = f.dataset.lf; app.querySelectorAll('[data-lf]').forEach(b => b.setAttribute('aria-pressed', b === f)); draw(); return; }
-    const t = e.target.closest('[data-lt]'); if (t) { locMap({tags:[t.dataset.lt], title: t.dataset.lt}); return; }
-    const s = e.target.closest('[data-ls]'); if (s) { const [ff, nm] = s.dataset.ls.split(/\|(.*)/s); locMap({tags: d.floors.find(x => x.f === ff).tags.filter(x => T[x].s === nm), title: nm, sub: d.floors.find(x => x.f === ff).n, floor: ff}); return; }
-    const p = e.target.closest('[data-lp]'); if (p) { locMap({page: p.dataset.lp, title: d.pages[p.dataset.lp].n, all: true}); }
-  });
-}
-
-async function locMap(opts){
-  const d = await locLoad(); let T = locMerged(d, await locOv());
-  const projs = await getAll('projects'), projByTag = new Map(projs.map(p => [locNorm(p.name).trim(), p]));
-  let sel = opts.tags && opts.tags.length === 1 ? opts.tags[0] : null, placing = false;
-  const tagsOn = code => opts.all ? Object.keys(T).filter(t => T[t].p === code) : (opts.tags || []).filter(t => T[t].p === code);
-  const firstPage = () => { if (opts.page) return opts.page; const ts = opts.tags || []; const w = ts.find(t => T[t].p); if (w) return T[w].p; const f = opts.floor || T[ts[0]]?.f; return d.fp[f] || Object.keys(d.pages)[0]; };
-  let code = firstPage();
-  const ov = document.createElement('div'); ov.className = 'sk locmap';
-  ov.innerHTML = `<div class="sk-top"><button data-k="close">Fechar</button><b id="lm-t"></b><select id="lm-pg" aria-label="Prancha">${Object.entries(d.pages).map(([c, p]) => `<option value="${esc(c)}">${esc(p.n)}</option>`).join('')}</select></div>
-    <div class="map-wrap" id="lm-wrap"><div class="map-inner" id="lm-inner"><img id="lm-img" alt="Planta"><div id="lm-pins"></div></div>
-      <div class="map-hud"><span class="map-pill" id="lm-hint">Carregando planta…</span><div class="map-z"><button data-k="zin" aria-label="Aproximar">+</button><button data-k="zout" aria-label="Afastar">−</button><button data-k="fit" aria-label="Ver prancha inteira">⤢</button></div></div></div>
-    <div class="map-bar" id="lm-bar"></div>`;
-  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
-  const wrap = $('#lm-wrap', ov), inner = $('#lm-inner', ov), im = $('#lm-img', ov), pinsEl = $('#lm-pins', ov), bar = $('#lm-bar', ov), hint = $('#lm-hint', ov), pgSel = $('#lm-pg', ov);
-  let s = 1, tx = 0, ty = 0, W = 1, H = 1;
-  const apply = () => { inner.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; inner.style.setProperty('--inv', String(Math.min(40, 1 / s))); };
-  const fit = () => { const r = wrap.getBoundingClientRect(); s = Math.min(r.width / W, r.height / H); tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2; apply(); };
-  const zoomAt = (f, cx, cy) => { const n = Math.max(0.03, Math.min(2, s * f)); tx = cx - (cx - tx) * n / s; ty = cy - (cy - ty) * n / s; s = n; apply(); };
-  const focus = ts => { const pts = ts.map(t => T[t]).filter(v => v && v.p === code); if (!pts.length) { fit(); return; }
-    const r = wrap.getBoundingClientRect(); const xs = pts.map(v => v.x * W), ys = pts.map(v => v.y * H);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const bw = Math.max(900, x1 - x0 + 500), bh = Math.max(600, y1 - y0 + 400);
-    s = Math.min(1, r.width / bw, r.height / bh); tx = r.width / 2 - (x0 + x1) / 2 * s; ty = r.height / 2 - (y0 + y1) / 2 * s; apply(); };
-  const close = () => { ov.remove(); document.body.style.overflow = ''; render(); };
-  function pins(){
-    const ts = tagsOn(code);
-    pinsEl.innerHTML = ts.map(t => `<button class="map-pin ${LOC_PIN(T[t])} ${t === sel ? 'sel' : ''}" data-pin="${esc(t)}" style="left:${T[t].x * 100}%;top:${T[t].y * 100}%">${esc(t)}</button>`).join('');
-  }
-  function info(){
-    $('#lm-t', ov).textContent = opts.title || '';
-    const ts = opts.all ? tagsOn(code) : (opts.tags || []);
-    const chips = ts.length > 1 ? `<div class="lm-chips">${ts.map(t => `<button data-sel="${esc(t)}" aria-pressed="${t === sel}" class="${T[t].p ? '' : 'nop'}">${esc(t)}</button>`).join('')}</div>` : '';
-    if (!sel) { bar.innerHTML = `${opts.sub ? `<div class="lm-info"><small>${esc(opts.sub)} · ${ts.length} equipamento(s)</small></div>` : ''}${chips || '<div class="lm-info"><small>Nenhum equipamento marcado nesta prancha.</small></div>'}`; return; }
-    const v = T[sel], pj = projByTag.get(sel);
-    const where = !v.p ? '<span class="lm-warn">Posição não localizada nesta prancha. Troque a prancha se precisar, toque em “Marcar posição” e depois no equipamento.</span>'
-      : v.p !== code ? `<span class="lm-warn">Está na ${esc(d.pages[v.p].n)}.</span>` : v.q ? '<span class="lm-warn">Marcado no quadro (QG) ao lado da máquina.</span>' : '';
-    bar.innerHTML = `${chips}<div class="lm-info"><b>${esc(sel)}</b><small>${esc([v.s ? 'Sala: ' + v.s : 'Sala não informada', v.fn, v.k].filter(Boolean).join(' · '))}</small>
-      ${v.nt ? '<small class="lm-warn">Sem TAB de ar (hi-wall / K7 / ar-condicionado)</small>' : ''}${v.el ? '<small class="lm-warn">Consta como eliminado no projeto</small>' : ''}<small>${where}</small></div>
-      <div class="row"><button class="btn ghost" data-k="sala">${I.edit}Editar sala</button><button class="btn ${placing ? 'primary' : 'ghost'}" data-k="place">📍 ${placing ? 'Toque no equipamento…' : v.p ? 'Corrigir posição' : 'Marcar posição'}</button>
-      ${pj ? `<button class="btn primary" data-k="open" data-id="${pj.id}">${I.clip}Abrir no app</button>` : ''}</div>`;
-  }
-  async function load(c, ts){
-    code = c; pgSel.value = c; const p = d.pages[c]; W = p.w; H = p.h; hint.textContent = 'Carregando planta…';
-    inner.style.width = W + 'px'; inner.style.height = H + 'px';
-    await new Promise(res => { im.onload = res; im.onerror = res; im.src = LOC_BASE + p.img; });
-    im.width = W; im.height = H; hint.textContent = p.n; pins(); info();
-    if (ts && ts.length) focus(ts); else fit();
-  }
-  await load(code, sel ? [sel] : (opts.tags || []));
-  pgSel.addEventListener('change', () => load(pgSel.value, sel && T[sel].p === pgSel.value ? [sel] : (opts.all ? [] : (opts.tags || []))));
-  const pts = new Map(); let last = null, lastD = 0, moved = 0;
-  wrap.addEventListener('wheel', e => { e.preventDefault(); const r = wrap.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, {passive:false});
-  wrap.addEventListener('pointerdown', e => { if (e.target.closest('.map-hud')) return; wrap.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; lastD = 0; moved = 0; });
-  wrap.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const a = [...pts.values()], r = wrap.getBoundingClientRect();
-    if (a.length === 1) { if (last) { moved += Math.abs(a[0][0] - last[0]) + Math.abs(a[0][1] - last[1]); tx += a[0][0] - last[0]; ty += a[0][1] - last[1]; apply(); } last = a[0]; }
-    else { const dd = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (lastD) zoomAt(dd / lastD, (a[0][0] + a[1][0]) / 2 - r.left, (a[0][1] + a[1][1]) / 2 - r.top); lastD = dd; last = null; moved += 10; } });
-  const up = async e => {
-    const tap = e.type === 'pointerup' && moved < 6 && pts.size === 1; pts.delete(e.pointerId); last = null; lastD = 0; if (!tap) return;
-    if (placing && sel) { const r = wrap.getBoundingClientRect(), x = (e.clientX - r.left - tx) / s / W, y = (e.clientY - r.top - ty) / s / H;
-      if (x <= 0 || x >= 1 || y <= 0 || y >= 1) return; placing = false;
-      await locSaveOv(sel, {p: code, x: Math.round(x * 1e5) / 1e5, y: Math.round(y * 1e5) / 1e5}); T = locMerged(d, await locOv());
-      if (opts.tags && !opts.tags.includes(sel)) opts.tags.push(sel); pins(); info(); toast(`Posição de ${sel} salva neste aparelho.`); return; }
-    const pin = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-pin]');
-    if (pin) { sel = pin.dataset.pin; pins(); info(); }
-  };
-  wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
-  ov.addEventListener('click', e => {
-    const k = e.target.closest('[data-k]')?.dataset.k, r = wrap.getBoundingClientRect();
-    if (k === 'close') return close();
-    if (k === 'zin') return zoomAt(1.5, r.width / 2, r.height / 2);
-    if (k === 'zout') return zoomAt(1 / 1.5, r.width / 2, r.height / 2);
-    if (k === 'fit') return fit();
-    if (k === 'place') { placing = !placing; hint.textContent = placing ? 'Toque no equipamento na planta' : d.pages[code].n; info(); return; }
-    if (k === 'sala') { const cur = T[sel]?.s || ''; promptSheet('Sala em campo', `Nome da sala de ${sel} (como está na obra)`, cur, 'Salvar', async v => { await locSaveOv(sel, {s: v}); T = locMerged(d, await locOv()); info(); toast('Sala salva neste aparelho.'); }); return; }
-    if (k === 'open') { const id = e.target.closest('[data-k]').dataset.id; ov.remove(); document.body.style.overflow = ''; go({name:'project', id}); return; }
-    const c = e.target.closest('[data-sel]'); if (c) { sel = c.dataset.sel; placing = false; const v = T[sel]; if (v.p && v.p !== code) load(v.p, [sel]); else { pins(); info(); if (v.p) focus([sel]); } }
-  });
-  window.addEventListener('resize', () => { if (ov.isConnected) apply(); });
-}
-
 /* ---------- backup ---------- */
 async function doBackup(){
   toast('Preparando backup…', 120000);
@@ -3853,13 +3797,11 @@ async function restoreBackup(file){
   try {
     const j = JSON.parse(await file.text());
     if (j.app !== 'relatorio-campo') throw new Error('arquivo não é um backup deste app');
-    for (const n of ['folders','projects','items','photos','settings']) if (j[n] != null && (!Array.isArray(j[n]) || j[n].some(x => !x || typeof x[n === 'settings' ? 'key' : 'id'] !== 'string'))) throw new Error('dados inválidos: ' + n);
-    if (!window.confirm('Restaurar registros neste aparelho? IDs iguais serão sobrescritos e os dados poderão sincronizar com a empresa conectada. Faça backup antes.')) return;
     await putMany('folders', j.folders || []);
     await putMany('projects', j.projects || []);
     await putMany('items', j.items || []);
     await putMany('photos', (j.photos || []).map(x => x.src ? x : ({...x, src: x.blob, tsrc: x.thumb, blob: undefined, thumb: undefined})));
-    await putMany('settings', (j.settings || []).filter(x => x.key !== 'lastView' && x.key !== 'cloud' && !x.key.startsWith('cloudInit_')).map(x => x.key === 'company' && x.value?.logo && !x.value.logo.d ? {key:x.key, value:{...x.value, logo:{d: x.value.logo.blob, w: x.value.logo.w, h: x.value.logo.h}}} : x));
+    await putMany('settings', (j.settings || []).filter(x => x.key !== 'lastView').map(x => x.key === 'company' && x.value?.logo && !x.value.logo.d ? {key:x.key, value:{...x.value, logo:{d: x.value.logo.blob, w: x.value.logo.w, h: x.value.logo.h}}} : x));
     toast(`Backup restaurado: ${(j.projects || []).length} relatórios.`); go({name:'folder', id:null});
   } catch (e) { toast('Não foi possível restaurar: ' + e.message, 4000); }
 }
@@ -3908,7 +3850,8 @@ document.addEventListener('click', async e => {
     case 'lq-add': await lancAdd(id); break;
     case 'go-obra': { const ob = await pickObra(); if (ob) go({name:'obra', id: ob}); else go({name:'folder', id: null}); break; }
     case 'to-obra': { const p0 = await get('projects', id); const ob = p0 ? await obraOf(pid0(p0)) : null; if (ob) go({name:'obra', id: ob, pav: pid0(p0)}); else go({name:'folder', id: p0 ? pid0(p0) : null}); break; }
-    case 'ob-nav': menu('Menu', [{icon:'map', label:'Localizar equipamento ou sala na planta', run: () => go({name:'loc', id: null})}, {icon:'folderO', label:'Pastas (organizar clientes, obras e pavimentos)', run: () => go({name:'folder', id: null})},
+    case 'ob-nav': menu('Menu', [{icon:'folderO', label:'Pastas (organizar clientes, obras e pavimentos)', run: () => go({name:'folder', id: null})},
+      {icon:'sheet', label:'Importar equipamentos (planilha com cores)', run: () => eqxPick(view.id)},
       {icon:'flag', label:'Pendências de todas as obras', run: () => go({name:'pend'})}, {icon:'more', label:'Ajustes (empresas, equipe, versão)', run: () => go({name:'more'})}]); break;
     case 'ob-addpav': promptSheet('Novo pavimento', 'Nome do pavimento', '', 'Criar', async name => { const f = {id: uid(), name, parentId: view.id, createdAt: Date.now()}; await put('folders', f); view.pav = f.id; render(); }); break;
     case 'ob-pav': view.pav = id; view.oz = 1; render(); break;
@@ -3920,6 +3863,8 @@ document.addEventListener('click', async e => {
     case 'goto': if (id) go({name:'item', id}); break;
     case 'filter': view.filter = b.dataset.f; render(); break;
     case 'mfilter': view.mf = b.dataset.f; render(); break;
+    case 'ob-status': obraStatusSheet(view.id); break;
+    case 'bulk-ph': await flushGuideFields(); bulkG = +b.dataset.g; { const i = $('#in-bulk'); i.value = ''; i.click(); } break;
     case 'pfseg': { const it = await get('items', id); if (!it) break; const k = b.dataset.k, v = b.dataset.v, f = {...(it.fields || {})};
       f[k] = k === 'disc' && f[k] === v ? '' : v; if (k === 'st') { f.sanAt = v === 'sanada' ? Date.now() : null; it.status = v === 'sanada' ? 'ok' : 'anomalia'; }
       it.fields = f; it.updatedAt = Date.now(); await put('items', it); render(); break; }
@@ -3928,10 +3873,6 @@ document.addEventListener('click', async e => {
       openPlantMap(it.projectId, {placePend: it.id}); break; }
     case 'clone-meas': await cloneMeas(b.dataset.key); break;
     case 'meas-menu': measSheet(b.dataset.key); break;
-    case 'set-term': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key); it.fields = {...(it.fields || {}), term: it.fields?.term === b.dataset.v ? '' : b.dataset.v}; it.updatedAt = Date.now(); await put('items', it); render(); break; }
-    case 'amb-menu': { await flushGuideFields(); const g = b.dataset.g, on = !!(view.cascOpen || {})[g];
-      const s = openSheet(`<h2>Ambiente</h2><button class="menu-item" data-c="casc">${I.grid}<span>${on ? 'Ocultar' : 'Mostrar'} pressurização · efeito cascata</span></button>`);
-      s.addEventListener('click', ev => { if (!ev.target.closest('[data-c="casc"]')) return; view.cascOpen = {...(view.cascOpen || {}), [g]: !on}; closeSheet(); render(); }); break; }
     case 'casc-preset': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key), pr = CASC_PRESETS[b.dataset.v], f = {...(it.fields || {}), preset: b.dataset.v, n: pr.rows.length};
       pr.rows.forEach(([r, c], i) => { f['ref' + (i + 1)] = r; f['crit' + (i + 1)] = c; }); it.fields = f; await put('items', it); render(); break; }
     case 'casc-add': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key); it.fields = {...(it.fields || {}), n: Math.max(1, +it.fields?.n || 1) + 1}; await put('items', it); render(); break; }
@@ -3971,6 +3912,7 @@ document.addEventListener('click', async e => {
       menu(f.name, [
         {icon:'pdf', label:'Gerar relatório da pasta (tudo junto)', run: () => compileSheet(f.id)},
         {icon:'img', label:'Plantas do projeto (para croqui)', run: () => plantsSheet(f.id)},
+        ...(f.parentId ? [{icon:'sheet', label:'Importar equipamentos (planilha com cores)', run: () => eqxPick(f.id)}, {icon:'grid', label:'Status da obra (resumo por andar)', run: () => obraStatusSheet(f.id)}] : []),
         {icon:'text', label:'Resumo do Dia (WhatsApp)', run: async () => dailySheet(await folderProjectIds(f.id), f.name)},
         {icon:'save', label:'Baixar fotos da equipe (pasta toda)', run: async () => dlTeam(await folderProjectIds(f.id))},
         {icon:'img', label: f.logo ? 'Trocar logo do cliente' : 'Logo do cliente (aparece no relatório)', run: () => { flogoTarget = f.id; $('#in-flogo').value = ''; $('#in-flogo').click(); }},
