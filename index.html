@@ -444,6 +444,24 @@ label.lb,.lb{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:
 .map-bar .btn{flex:1 1 auto;min-height:40px;padding:0 12px;font-size:13.5px;color:#fff !important;white-space:nowrap;overflow:visible}
 .map-bar .btn.ghost{background:#1E232B !important;border-color:#3A414C !important;color:#fff !important}
 .map-bar .btn.primary{background:#1D5CFF !important;color:#fff !important}
+.qtmode{margin:0 0 14px}
+main:has(#qt){max-width:1100px}
+.qtinfo,.qtcard .obsec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:14px 12px;overflow-wrap:anywhere}
+.qtinfo small,.qtcard small{color:var(--muted);display:block}
+.qtroom{border-top:1px solid var(--line);padding:12px 0 6px}
+.qtroom label,.qtroom .text-btn{margin:0 12px;min-height:44px}
+.qtroom label input{margin:6px 0}
+.qtroom .inp{font-size:16px;min-height:44px;padding:8px;text-transform:none;letter-spacing:normal}
+.qtroom .inp[aria-invalid=true]{border:2px solid var(--bad)}
+.qtroom .lqt{min-width:775px}
+.qtroom td:first-child{width:27%}
+.qtroom td:first-child input{min-width:165px}
+.qtroom select{min-width:155px}
+.qtroom input[inputmode]{min-width:103px}
+.qtroom td{white-space:nowrap}
+.qtcard>.btn{border-radius:0;overflow-wrap:anywhere;padding:10px}
+#qt>.row .btn{padding:6px 10px;min-width:130px}
+
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'light';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -532,7 +550,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 27, APP_DATE = '07/12/2026';
+const APP_VERSION = 28, APP_DATE = '14/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -750,6 +768,7 @@ function reportRow(p, s, folders, opts = {}){
   return `<div class="lrow"><button class="main" data-act="open-project" data-id="${p.id}"><span class="ico blue">${I.clip}</span>
     <div class="txt"><div class="nm">${esc(p.name)}</div>
     <div class="mt">${where ? esc(where) + '  ·  ' : ''}${s.p} de ${s.t} com foto${s.b ? `, <span class="bad">${s.b} com anomalia</span>` : ''}</div>
+    ${opts.qt||''}
     ${!opts.showPath && s.t ? `<div class="minibar"><i style="width:${pct}%"></i></div>` : ''}</div>${opts.menu ? '' : chev}</button>
     ${opts.menu ? `<button class="icon-btn" data-act="project-menu" data-id="${p.id}" aria-label="Opções">${I.more}</button>` : ''}</div>`;
 }
@@ -802,31 +821,38 @@ async function renderHome(){
 async function renderFolder(){
   const fid = view.id || null;
   curFolderId = fid;
-  const {folders, projects, company, st} = await loadAll();
+  const {folders, projects, company, st, items} = await loadAll();
+  const groups=new Map();
+  for(const it of items){if(!groups.has(it.projectId))groups.set(it.projectId,[]);groups.get(it.projectId).push(it)}
   if (fid && !folders.some(f => f.id === fid)) return go({name:'folder', id:null});
   const path = pathTo(fid, folders);
   const subs = folders.filter(f => pid0(f) === fid).sort(byName);
   const reps = projects.filter(p => pid0(p) === fid).sort(byName);
+  const pairs=reps.filter(p=>tplOf(p).guided && selOf(p).includes('vaz')).map(p=>[p,groups.get(p.id)||[]]);
+  const canTable=fid && pairs.length, quick=canTable && (view.qt??qtActive(fid));
+  if(quick)qtBase=new Map(pairs.flatMap(([p,its])=>[p,...its]).map(o=>[o.id,o]));
   const countIn = f => { const a = folders.filter(x => pid0(x) === f.id).length, b = projects.filter(x => pid0(x) === f.id).length;
     return [a ? `${a} ${a === 1 ? 'pasta' : 'pastas'}` : '', b ? `${b} ${b === 1 ? 'relatório' : 'relatórios'}` : ''].filter(Boolean).join(', ') || 'Vazia'; };
   const rows = subs.map(f => `<div class="lrow"><button class="main" data-act="folder" data-id="${f.id}"><span class="ico">${I.folder}</span>
       <div class="txt"><div class="nm">${!fid ? `<span class="cbadge">${esc(profName(company, f.companyId))}</span>` : ''}${esc(f.name)}</div><div class="mt">${countIn(f)}</div></div>${chev}</button>
       <button class="icon-btn" data-act="folder-info" data-id="${f.id}" aria-label="Opções">${I.more}</button></div>`).join('')
-    + reps.map(p => reportRow(p, st[p.id], folders, {menu:true})).join('');
+    + reps.map(p => reportRow(p, st[p.id], folders, {menu:true,qt:qtSummary(p,groups.get(p.id)||[])})).join('');
   const title = fid ? path[path.length - 1].name : 'Pastas';
   app.innerHTML = `
   <main>
     <div class="ltitle">${fid ? `<button class="icon-btn" data-act="folder" data-id="${pid0(path[path.length - 1]) || ''}" aria-label="Voltar" style="margin-left:-10px">${I.back}</button>` : ''}
       <div><h1>${esc(title)}</h1><p>${fid ? 'Pastas e relatórios' : 'Organize por cliente, unidade e tipo de ensaio'}</p></div></div>
+    ${canTable?`<div class="seg qtmode"><button data-qt="list" aria-pressed="${!quick}">Lista</button><button data-qt="table" aria-pressed="${!!quick}">Tabela rápida</button></div>`:''}
     ${crumbsHtml(company, path, null)}
     ${fid && subs.length ? `<button class="btn primary block" data-act="obra" data-id="${fid}" style="margin:4px 0 14px">${I.grid}Painel da obra · mapa, TAB, cascata e pendências</button>` : ''}
-    ${rows ? `<div class="group">${rows}</div>` : `<div class="group"><div class="empty-state"><span class="ico blue">${I.folderO}</span><b>Pasta vazia</b>
+    ${quick ? qtPanel(pairs) : rows ? `<div class="group">${rows}</div>` : `<div class="group"><div class="empty-state"><span class="ico blue">${I.folderO}</span><b>Pasta vazia</b>
       <p>Crie pastas como “Rede D’Or → Ribeirão Preto → Painel de Baixa” e coloque os relatórios dentro.</p>
       <div class="row" style="max-width:420px;margin:0 auto"><button class="btn primary" data-act="new-folder">${I.folder}Nova pasta</button>
       <button class="btn ghost" data-act="new-report">${I.clip}Novo relatório</button></div></div></div>`}
   </main>
   <button class="fab-float" data-act="add-menu" aria-label="Adicionar">${I.plus}</button>
   ${tabsHtml('folder')}`;
+  if(quick)app.querySelectorAll('.qtcard').forEach(qtRefresh);
 }
 
 /* ---------- pendências ---------- */
@@ -1247,7 +1273,7 @@ function softRender(){
   clearTimeout(renderT);
   renderT = setTimeout(() => {
     const a = document.activeElement;
-    if (document.querySelector('.sk') || document.querySelector('#backdrop') || (a && /INPUT|TEXTAREA/.test(a.tagName))) { softRender(); return; }
+    if (qtDirty() || a?.dataset?.q || document.querySelector('.sk') || document.querySelector('#backdrop') || (a && /INPUT|TEXTAREA/.test(a.tagName))) { softRender(); return; }
     const y = window.scrollY; render().then(() => window.scrollTo(0, y));
   }, 700);
 }
@@ -2655,17 +2681,21 @@ async function makeReport(o){
       y = Math.max(plqPh ? y + 72 : y + 26, ry + 4);
       if (tplOf(e.p).guided) {
         const need = h => { if (y + h > H - 22) y = page(hdr, hr); };
-        const vz = its.filter(i => (i.step || '').startsWith('vaz_') && (phOf(e, i).length || i.fields?.v || i.fields?.proj));
+        const vz = its.filter(i => (i.step || '').startsWith('vaz_') && (vazParse(i.step)?.t || phOf(e, i).length || i.fields?.v || i.fields?.proj));
         if (vz.length) {
-          need(20 + vz.length * 7); y = sec('Vazão de ar · tolerância ±10%', y);
-          const cols = [['Ambiente · terminal', 0], ['Projeto m³/h', 70], ['Medido m³/h', 100], ['Desvio', 132]];
+          need(30); y = sec('Vazão de ar · tolerância padrão ±' + QT_TOL + '%', y);
+          const cols = [['Ambiente · terminal', 0], ['Projeto m³/h', 70], ['Medido m³/h', 100], ['Desvio', 132], ['Situação', 152]];
           cols.forEach(([t, dx]) => T(t.toUpperCase(), M + 2 + dx, y, {s:7.5, b:true, c:MUT})); doc.setDrawColor(29, 34, 41); doc.line(M, y + 2, W - M, y + 2); y += 7;
           vz.forEach((it, j) => { const f = it.fields || {}, a = num(f.proj), b = num(f.v) === null ? null : Math.abs(num(f.v));
-            T(vazLabel(e.p, it), M + 2, y, {s:8, b:true, w: 66, n:1}); T(f.proj || '—', M + 72, y, {s:9.5}); T(f.v || lab(it), M + 102, y, {s:9.5, c: f.v ? [29, 34, 41] : MUT});
-            if (a && b !== null) { const d = (b - a) / a * 100, ok = Math.abs(d) <= 10, c = ok ? GRN : RED;
-              T((d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + '%', M + 134, y, {s:9.5, b:true, c});
-              const bx = M + 152, bw = 26; doc.setFillColor(238, 241, 244); doc.roundedRect(bx, y - 2.6, bw, 2.4, 1.2, 1.2, 'F'); const w = Math.min(Math.abs(d), 20) / 20 * bw / 2;
+            need(32);
+            const status=qtStatus(a,b,f.tol);
+            const lines=T(vazLabel(e.p, it), M + 2, y, {s:8, b:true, w: 66, n:4});
+            T(status.label+(numVal(f.tol)&&numVal(f.tol)!==QT_TOL?' ±'+f.tol+'%':''),M+154,y,{s:7.5,b:true,c:status.cls==='ok'?GRN:status.cls==='bad'?RED:MUT}); T(f.proj || '—', M + 72, y, {s:9.5}); T(f.v || lab(it), M + 102, y, {s:9.5, c: f.v ? [29, 34, 41] : MUT});
+            if (a>0 && b !== null) { const d = (b - a) / a * 100, c = status.cls==='ok'?GRN:RED;
+              T(status.dev, M + 134, y, {s:9.5, b:true, c});
+              y+=4; const bx = M + 152, bw = 26; doc.setFillColor(238, 241, 244); doc.roundedRect(bx, y - 2.6, bw, 2.4, 1.2, 1.2, 'F'); const w = Math.min(Math.abs(d), 20) / 20 * bw / 2;
               doc.setFillColor(...c); doc.rect(d >= 0 ? bx + bw / 2 : bx + bw / 2 - w, y - 2.6, w, 2.4, 'F'); doc.setDrawColor(150); doc.line(bx + bw / 2, y - 3.4, bx + bw / 2, y + .6); }
+            y+=Math.max(0,(lines-1)*3.8-(a>0&&b!==null?4:0));
             const rd = phOf(e, it).filter(q => q.rv).map(q => (q.note ? q.note + ': ' : '') + q.rv + ' ' + (q.ru || '')), gg = GR.find(x => x.id === f.grelha);
             if (rd.length || gg || f.inst) { T([gg ? 'Grelha: ' + gg.name + ' (Q = ' + gg.formula + ')' : '', rd.length ? 'Leituras: ' + rd.join(' · ') : '', f.inst ? 'Instrumento: ' + f.inst : ''].filter(Boolean).join('   '), M + 2, y + 5, {s:7.5, c:MUT, w: CW - 4, n:2}); y += 6; }
             doc.setDrawColor(...LN); doc.line(M, y + 2.5, W - M, y + 2.5); y += 7; });
@@ -2909,7 +2939,7 @@ function resumoHtml(p, items, mf){
   const nv = v => v === null ? '—' : fmtN(v, 0);
   return `<div class="sec" style="margin-top:4px"><h2>Resumo</h2></div>
     <div class="kpis">
-      <div class="kpi k-none"><i>${I.clip}</i><b>${ms.length}</b><span>Terminais medidos</span></div>
+      <div class="kpi k-none"><i>${I.clip}</i><b>${ms.filter(x=>x.t==="hid" || x.b!==null).length}</b><span>Terminais medidos</span></div>
       <div class="kpi k-warn"><i>${I.cam}</i><b>${ms.filter(x => x.noPh).length}</b><span>Sem foto registrada</span></div>
       <div class="kpi k-bad"><i>${I.flag}</i><b>${out}</b><span>Fora da tolerância (±10%)</span></div>
       <div class="kpi k-${avg === null ? 'none' : lvl(avg)}"><i>${I.sheet}</i><b>${avg === null ? '—' : avg.toFixed(1).replace('.', ',') + '%'}</b><span>Desvio médio geral</span></div>
@@ -3206,6 +3236,211 @@ async function measSheet(key){
   });
   s.parentElement.addEventListener('click', ev => { if (ev.target === s.parentElement || ev.target.closest('[data-close]')) setTimeout(async () => { await flushGuideFields(); render(); }, 60); });
 }
+
+const QT_TOL=10;
+const qtRows=items=>items.filter(i=>vazParse(i.step)?.t && !i.na && i.kind!=='pend').sort(byOrder);
+function qtNumber(s){
+  s=s.trim();
+  if(!s)return '';
+  if(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s))s=s.replaceAll('.','');
+  if(!/^\d+([.,]\d+)?$/.test(s) || !Number.isFinite(Number(s.replace(',','.'))))return null;
+  return s.replace('.',',');
+}
+function qtStatus(a,b,t){
+  const d=a>0 && b!=null ? (Math.abs(b)-a)/a*100 : null;
+  const ok=d!=null && Math.abs(d)<=(numVal(t)||QT_TOL)+1e-10;
+  return {label:b==null?'Pendente':d==null?'Sem projeto':ok?'OK':'Fora',cls:d==null?'none':ok?'ok':'bad',
+    dev:d==null?'—':(d>=0?'+':'')+d.toFixed(1).replace('.',',')+'%'};
+}
+function qtSummary(p,items){
+  const rows=qtRows(items);
+  if(!rows.length)return '';
+  const rooms=[...new Set(rows.map(i=>p.vazAmb?.[vazParse(i.step).g]).filter(Boolean))];
+  return `<div class="mt">${rows.filter(i=>numVal(i.fields?.v)!=null).length} de ${rows.length} medidos${rooms.length?' · '+esc(rooms.join(' · ')):''}</div>`;
+}
+function qtLine(it){
+  const f=it?.fields||{}, t=vazParse(it?.step)?.t||'ins';
+  const input=(k,label,value,numeric=false)=>`<input class="inp" data-q="${k}" aria-label="${label}" placeholder="${numeric?'—':'Ex. Difusor'}" ${numeric?'inputmode="decimal"':''} value="${esc(value??'')}">`;
+  return `<tr data-item="${esc(it?.id||'')}" data-step="${esc(it?.step||'')}" data-tol="${esc(f.tol||QT_TOL)}">
+    <td>${input('term','Terminal',f.term)}${f.tag||f.pin?'<small>'+esc([f.tag,f.pin].filter(Boolean).join(' · '))+'</small>':''}</td>
+    <td><select ${it?"disabled":""} class="inp" data-q="type" aria-label="Tipo">${Object.entries(VZT).map(([k,l])=>`<option value="${k}" ${t===k?'selected':''}>${l}</option>`).join('')}</select></td>
+    <td>${input('proj','Projeto',f.proj,true)}</td><td>${input('v','Medido',f.v,true)}</td>
+    <td><span></span></td><td><span></span>${numVal(f.tol)&&numVal(f.tol)!==QT_TOL?`<small>±${esc(f.tol)}%</small>`:''}</td></tr>`;
+}
+function qtRoom(g,name,rows){
+  return `<div class="qtroom" data-room="${g}"><label class="lb">Ambiente
+    <input class="inp" data-q="room" value="${esc(name)}" placeholder="Ambiente ${g}"></label>
+    <div class="lqwrap"><table class="lqt"><thead><tr><th>Terminal</th><th>Tipo</th><th>Projeto m³/h</th><th>Medido m³/h</th><th>Desvio</th><th>Situação</th></tr></thead>
+    <tbody>${rows.length?rows.map(qtLine).join(''):qtLine()}</tbody></table></div>
+    <button class="text-btn" data-qt="line">${I.plus}Medição neste ambiente</button></div>`;
+}
+function qtCard(p,items){
+  const rows=qtRows(items);
+  const count=Math.max(1,p.vazN||0,...Object.keys(p.vazAmb||{}).map(Number).filter(Number.isInteger),...items.map(i=>vazParse(i.step)?.g||0));
+  return `<section class="obpanel qtcard" data-pid="${esc(p.id)}"><div class="obsec"><b>${esc(p.name)}</b><small></small></div>
+    <div class="qtrooms">${Array.from({length:count},(_,j)=>qtRoom(j+1,p.vazAmb?.[j+1]||'',rows.filter(i=>vazParse(i.step).g===j+1))).join('')}</div>
+    <button class="btn ghost block" data-qt="room">${I.plus}Outro ambiente em ${esc(p.name)}</button></section>`;
+}
+function qtPanel(pairs){
+  return `<div id="qt"><p class="hint">Digite os valores direto na tabela. Enter desce para a próxima linha e Tab vai para a próxima coluna. Desvio calculado na hora (tolerância ±${QT_TOL}%).</p>
+  <div class="qtinfo"><b id="qtcount"></b><small id="qtstate" role="status"></small></div>
+  ${pairs.map(([p,its])=>qtCard(p,its)).join('')}
+  <div class="row"><button class="btn ghost" data-qt="list">Voltar para a lista</button><button class="btn primary" data-qt="save">${I.save}Salvar medições</button></div></div>`;
+}
+function qtRefresh(card){
+  let v=0,a=0;
+  for(const tr of card.querySelectorAll('tbody tr')){
+    const read=k=>{const el=tr.querySelector('[data-q='+k+']');return numVal(el.dataset.edited?qtNumber(el.value):el.value)};
+    const x=read('proj'),y=read('v'),s=qtStatus(x,y,tr.dataset.tol);
+    tr.dataset.measured=y==null?'0':'1';
+    if(tr.querySelector('select').value==='ins'){v+=Math.abs(y||0);a+=x||0}
+    for(const [i,label] of [[4,s.dev],[5,s.label]]){
+      const el=tr.cells[i].firstElementChild;el.className='mdev d-'+s.cls;el.textContent=label;
+    }
+  }
+  const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:6});
+  card.querySelector('.obsec small').textContent=`Insuflamento: ${fmt(v)} medido / ${fmt(a)} projeto m³/h`;
+  $('#qtcount').textContent=`${app.querySelectorAll('#qt tr[data-measured="1"]').length} de ${app.querySelectorAll('#qt tbody tr').length} terminais medidos`;
+}
+
+let qtTimer,qtWriting=null,qtBase=new Map();
+const qtDirty=()=>app.querySelector('#qt [data-dirty]');
+function qtState(msg){const el=$('#qtstate');if(el)el.textContent=msg}
+async function qtCommit(){
+  const edits=[...app.querySelectorAll('#qt [data-dirty]')].map(el=>({
+    el,k:el.dataset.q,value:el.inputMode==='decimal'?qtNumber(el.value):el.value,raw:el.value,
+    pid:el.closest('.qtcard').dataset.pid,g:+el.closest('.qtroom').dataset.room,tr:el.closest('tr')
+  }));
+  if(!edits.length)return true;
+  const invalid=edits.find(e=>e.value===null);
+  if(invalid){qtState('Corrija a vazão destacada. Use valores positivos.');return false}
+  const db=await idb(),tx=db.transaction(['projects','items'],'readwrite');
+  const done=new Promise((res,rej)=>{tx.oncomplete=res;tx.onabort=()=>rej(tx.error||Error('Gravação cancelada'))});
+  const ps=tx.objectStore('projects'),is=tx.objectStore('items');
+  const projects=[],items=[],refs=new Map(),now=Date.now();
+  const conflict=()=>{throw Error('Registro alterado em outra sessão. Confira os dados antes de continuar.')};
+  try{
+    const records=await Promise.all([...new Set(edits.map(x=>x.pid))].map(async id=>Promise.all([P(ps.get(id)),P(is.index('projectId').getAll(id))])));
+    for(const [p,all] of records){
+      if(!p)conflict();
+      const base=qtBase.get(p.id);
+      for(const e of edits.filter(e=>e.pid===p.id)){
+        const {g,tr,k,value}=e;
+        if(k==='room'){
+          if(p.vazAmb?.[g]!==base?.vazAmb?.[g])conflict();
+          p.vazAmb={...p.vazAmb,[g]:value};
+        }else{
+          let it=refs.get(tr);
+          if(!it){
+            if(tr.dataset.item){
+              it=all.find(x=>x.id===tr.dataset.item);
+              if(!it || it.na || it.step!==tr.dataset.step)conflict();
+            }else{
+              it={id:uid(),projectId:p.id,kind:'step',desc:'',status:null,photoIds:[],createdAt:now,fields:{},title:''};
+              if(p.lastGrille)it.fields.grelha=p.lastGrille;
+              all.push(it);
+            }
+            refs.set(tr,it);items.push(it);
+          }
+          const old=vazParse(it.step);
+          if(!old || k==='type'){
+            const t=k==='type'?value:tr.querySelector('select').value;
+            if(old?.t!==t){
+              const n=1+Math.max(0,...all.map(i=>vazParse(i.step)).filter(v=>v?.g===g&&v.t===t).map(v=>v.n));
+              if(!it.title || (old && it.title===VZT[old.t]+' '+old.n))it.title=VZT[t]+' '+n;
+              it.step=`vaz_${g}_${t}_${n}`;it.order=1+g/100+Object.keys(VZT).indexOf(t)/1000+n/100000;
+              it.fields={...it.fields,tipo:VZT[t]};
+            }
+          }
+          if(k!=='type'){
+            if(tr.dataset.item && it.fields?.[k]!==qtBase.get(it.id)?.fields?.[k])conflict();
+            it.fields={...it.fields,[k]:value};
+          }
+          it.updatedAt=it.mt=now;
+        }
+        if(g>(p.vazN||1))p.vazN=g;
+      }
+      p.mt=p.updatedAt=now;projects.push(p);
+    }
+    for(const p of projects)ps.put(p);
+    for(const it of items)is.put(it);
+  }catch(err){try{tx.abort()}catch{}await done.catch(()=>{});throw err}
+  await done;
+  for(const [tr,it] of refs){tr.dataset.item=it.id;tr.dataset.step=it.step;qtBase.set(it.id,it)}
+  for(const p of projects)qtBase.set(p.id,p);
+  for(const e of edits)if(e.el.value===e.raw){
+    delete e.el.dataset.dirty;
+    if(e.el.inputMode==='decimal' && e.el!==document.activeElement){e.el.value=e.value;delete e.el.dataset.edited}
+  }
+  try{cloudPush('projects',projects);cloudPush('items',items)}catch{toast('Salvo no aparelho. Confira a sincronização.')}
+  return true;
+}
+async function qtFlush(){
+  clearTimeout(qtTimer);
+  if(qtWriting)return qtWriting;
+  qtWriting=(async()=>{
+    try{
+      while(qtDirty()){qtState('Salvando…');if(!await qtCommit())return false}
+      qtState('Salvo no aparelho');return true;
+    }catch(err){qtState('Não salvo. '+err.message);toast('Não foi possível salvar. '+err.message);return false}
+  })();
+  try{return await qtWriting}finally{qtWriting=null}
+}
+function qtMark(el){
+  el.dataset.dirty='1';
+  if(el.inputMode==='decimal'){
+    el.dataset.edited='1';el.setAttribute('aria-invalid',qtNumber(el.value)===null?'true':'false');
+  }
+  qtRefresh(el.closest('.qtcard'));qtState('Alterações pendentes');
+  clearTimeout(qtTimer);qtTimer=setTimeout(qtFlush,320);
+}
+app.addEventListener('input',e=>{if(e.target.matches('input[data-q]'))qtMark(e.target)});
+app.addEventListener('focusin',e=>{if(e.target.matches('input[data-q][inputmode]'))e.target.select()});
+app.addEventListener('focusout',e=>{
+  const el=e.target;
+  if(el.dataset.edited && !el.dataset.dirty){el.value=qtNumber(el.value);delete el.dataset.edited}
+  if(el.dataset.dirty)qtFlush();
+});
+app.addEventListener('keydown',e=>{
+  const k=e.target.dataset.q;if(!k||e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault();const fields=[...app.querySelectorAll('[data-q="'+k+'"]')];
+  const next=fields[fields.indexOf(e.target)+1];if(next)next.focus();else e.target.blur();
+});
+window.addEventListener('beforeunload',e=>{if(qtDirty()){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&qtDirty())qtFlush()});
+
+const qtKey=id=>'rc_qt_'+DBN+'_'+id;
+function qtActive(id){try{return localStorage.getItem(qtKey(id))==='table'}catch{return false}}
+app.addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-qt]'),action=btn?.dataset.qt;
+  if(!btn){
+    if(qtDirty()&&e.target.closest('[data-act]')){
+      e.preventDefault();e.stopPropagation();
+      const link=e.target.closest('[data-act]');if(await qtFlush())link.click();
+      else app.querySelector('[aria-invalid=true]')?.focus();
+    }
+    return;
+  }
+  if(action==='save'||action==='list'||action==='table'){
+    if(!await qtFlush()){app.querySelector('[aria-invalid=true]')?.focus();return}
+    if(action==='save'){toast('Medições salvas no aparelho.');return}
+    try{localStorage.setItem(qtKey(view.id),action)}catch{}
+    view.qt=action==='table';await render();window.scrollTo(0,0);return;
+  }
+  const card=btn.closest('.qtcard');
+  if(action==='line'){
+    const body=btn.closest('.qtroom').querySelector('tbody');
+    body.insertAdjacentHTML('beforeend',qtLine());
+    const input=body.lastElementChild.querySelector('input');qtMark(input);input.focus();
+  }else if(action==='room'){
+    const rooms=card.querySelector('.qtrooms');
+    rooms.insertAdjacentHTML('beforeend',qtRoom(rooms.children.length+1,'',[]));
+    const room=rooms.lastElementChild;qtMark(room.querySelector('tbody input'));room.querySelector('input').focus();
+  }
+},true);
+
+
+app.addEventListener('change',e=>{if(e.target.matches('select[data-q]'))qtMark(e.target)});
 
 /* ---------- lançamento rápido de medições (planilha) ---------- */
 const LQ_PFX = {ins:'DIF-', ret:'RET-', exa:'EXA-', ext:'AEX-'};
