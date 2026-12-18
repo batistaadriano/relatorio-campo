@@ -1,1 +1,1 @@
-{"version":31,"date":"17/12/2026","notes":"Lançar medições: botão Adicionar ambientes cria vários de uma vez (em série ou por lista) já com Insuflamento e Retorno, e botões + INS / + RET / + EXA em cada ambiente."}
+{"version":32,"date":"18/12/2026","notes":"Botão de excluir em cada medição (Resumo e Lançar medições) e botão Remover duplicadas, que apaga linhas repetidas sem medição e sem foto."}

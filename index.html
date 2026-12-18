@@ -692,6 +692,14 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .lqst-b{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);font-size:18px;font-weight:700}
 .lqst-p{min-height:38px;padding:6px 10px;font-size:15px}
 @media (max-width:480px){.lqst{grid-template-columns:auto 1fr 34px 22px 34px;}.lqst-p{grid-column:1/-1}}
+
+/* v32: excluir medição */
+.mrowwrap{display:flex;align-items:center;border-top:1px solid var(--line)}.mrowwrap:first-child{border-top:0}
+.mrowwrap .mrow{border-top:0;flex:1;min-width:0}
+.mrowwrap .mdel{margin-right:10px}
+.mdel{color:var(--muted)}.mdel:hover{color:var(--bad);background:var(--bad-soft)}
+.mdupbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.mdupbar .hint{margin:0}.mdupbar .btn{min-height:40px}
+.lqdel{width:44px;text-align:center}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -780,7 +788,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 31, APP_DATE = '17/12/2026';
+const APP_VERSION = 32, APP_DATE = '17/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -3251,9 +3259,10 @@ function resumoHtml(p, items, mf){
     <div class="sec"><h2>Medições por terminal</h2></div>
     <div class="chips" role="group" aria-label="Filtro das medições" style="margin-top:0">
       ${[['all', 'Todos'], ['ins', 'Insuflamento'], ['ret', 'Retorno e exaustão']].map(([k, l]) => `<button class="chip" data-act="mfilter" data-f="${k}" aria-pressed="${mf === k}">${l}</button>`).join('')}</div>
-    <div class="mlist">${list.map(x => `<button class="mrow" data-act="mopen" data-id="${x.i.id}"><span class="mbadge t-${x.t}">${esc(x.badge)}</span>
+    <div class="mdupbar"><button class="btn ghost" data-act="mdup" data-id="${p.id}">${I.trash}Remover duplicadas</button><span class="hint">Apaga linhas repetidas do mesmo ambiente e tipo que estão sem medição e sem foto</span></div>
+    <div class="mlist">${list.map(x => `<div class="mrowwrap"><button class="mrow" data-act="mopen" data-id="${x.i.id}"><span class="mbadge t-${x.t}">${esc(x.badge)}</span>
       <span class="mtxt"><b>${esc(x.name)}</b><span>Projeto ${nv(x.a)} · Medido ${nv(x.b)} m³/h${x.noPh ? ' · <em>sem foto</em>' : ''}</span></span>
-      <span class="mdev d-${lvl(x.dev)}">${fmt(x.dev)}</span></button>`).join('') || '<p class="hint" style="padding:14px;margin:0">Nenhuma medição neste filtro.</p>'}</div>
+      <span class="mdev d-${lvl(x.dev)}">${fmt(x.dev)}</span></button><button class="icon-btn sm mdel" data-act="mdel" data-id="${x.i.id}" aria-label="Excluir ${esc(x.name)}">${I.trash}</button></div>`).join('') || '<p class="hint" style="padding:14px;margin:0">Nenhuma medição neste filtro.</p>'}</div>
     <div class="sec"><h2>Itens e fotos</h2></div>`;
 }
 
@@ -3770,16 +3779,16 @@ async function renderLanc(){
     const ambs = Object.entries(p.vazAmb || {}).filter(([, v]) => v);
     let rows = '';
     for (const g of gs) {
-      rows += `<tr class="lq-amb"><td colspan="5"><div class="lq-ambh"><span>${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</span><span class="lq-q">${['ins', 'ret', 'exa'].map(k => `<button class="lqchip t-${k}" data-act="lq-quick" data-id="${p.id}" data-g="${g}" data-t="${k}" aria-label="Adicionar ${VZT[k]} em ${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}">+ ${({ins:'INS', ret:'RET', exa:'EXA'})[k]}</button>`).join('')}</span></div></td></tr>`;
+      rows += `<tr class="lq-amb"><td colspan="6"><div class="lq-ambh"><span>${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</span><span class="lq-q">${['ins', 'ret', 'exa'].map(k => `<button class="lqchip t-${k}" data-act="lq-quick" data-id="${p.id}" data-g="${g}" data-t="${k}" aria-label="Adicionar ${VZT[k]} em ${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}">+ ${({ins:'INS', ret:'RET', exa:'EXA'})[k]}</button>`).join('')}</span></div></td></tr>`;
       for (const it of its.filter(i => vazParse(i.step).g === g)) { const f = it.fields || {}, t = vazParse(it.step).t;
         rows += `<tr><td><input class="lq lq-tag" data-id="${it.id}" data-k="tag" value="${esc(f.tag || '')}" placeholder="${LQ_PFX[t]}…"></td>
           <td><span class="mbadge t-${t}">${({ins:'INS', ret:'RET', exa:'EXA', ext:'AEX'})[t]}</span></td>
           <td><input class="lq" data-id="${it.id}" data-k="proj" inputmode="decimal" value="${esc(f.proj || '')}" placeholder="—"></td>
           <td><input class="lq" data-id="${it.id}" data-k="v" inputmode="decimal" value="${esc(f.v || '')}" placeholder="—"></td>
-          <td>${devPill(f.proj, f.v, 'L' + it.id, f.tol)}</td></tr>`; }
+          <td>${devPill(f.proj, f.v, 'L' + it.id, f.tol)}</td><td class="lqdel"><button class="icon-btn sm mdel" data-act="mdel" data-id="${it.id}" aria-label="Excluir ${esc(f.tag || '')}">${I.trash}</button></td></tr>`; }
     }
     body += `<section class="obpanel lqbox"><div class="obsec"><b>${esc(p.name)}</b><small>${its.length} ${its.length === 1 ? 'medição' : 'medições'} · Enter vai para a próxima linha</small></div>
-      <div class="lqwrap"><table class="lqt"><thead><tr><th>TAG</th><th>Tipo</th><th>Projeto</th><th>Medido</th><th>Desvio</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="hint" style="padding:12px">Nenhuma medição ainda. Use + Linha.</td></tr>'}</tbody></table></div>
+      <div class="lqwrap"><table class="lqt"><thead><tr><th>TAG</th><th>Tipo</th><th>Projeto</th><th>Medido</th><th>Desvio</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="hint" style="padding:12px">Nenhuma medição ainda. Use + Linha.</td></tr>'}</tbody></table></div>
       <div class="lqadd lqadd-top"><button class="btn primary" data-act="lq-ambs" data-id="${p.id}">${I.plus}Adicionar ambientes</button><span class="hint">Cria vários de uma vez, já com INS e RET</span></div>
       <div class="lqadd"><select class="inp" id="lqa-${p.id}">${ambs.map(([g, n]) => `<option value="${g}">${esc(n)}</option>`).join('')}<option value="new">+ Novo ambiente…</option></select>
         <select class="inp" id="lqt-${p.id}">${Object.entries(VZT).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
@@ -4477,6 +4486,17 @@ document.addEventListener('click', async e => {
       openPlantMap(it.projectId, {placePend: it.id}); break; }
     case 'clone-meas': await cloneMeas(b.dataset.key); break;
     case 'meas-menu': measSheet(b.dataset.key); break;
+    case 'mdel': { const it = await get('items', id); if (!it) break; const f = it.fields || {}, v = vazParse(it.step);
+      const nm = [f.tag, v ? VZT[v.t] + ' ' + v.n : it.title].filter(Boolean).join(' · ');
+      confirmSheet('Excluir medição?', `${nm}${f.v ? ' (medido ' + f.v + ' m³/h)' : ''}${(it.photoIds || []).length ? ' e ' + it.photoIds.length + ' foto(s)' : ''} serão apagados.`, 'Excluir', async () => {
+        await delMany({items:[it.id], photos: it.photoIds || []}); if (v) view['n' + v.g + v.t] = 0; toast('Medição excluída.'); render(); }); break; }
+    case 'mdup': { const its = await byIdx('items', 'projectId', id), seen = new Set(), dup = [];
+      for (const i of its.filter(i => vazParse(i.step)?.t).sort((a, b) => vazParse(a.step).n - vazParse(b.step).n)) { const v = vazParse(i.step), k = v.g + '_' + v.t;
+        const empty = !String(i.fields?.v || '').trim() && !(i.photoIds || []).length;
+        if (seen.has(k) && empty) dup.push(i); else seen.add(k); }
+      if (!dup.length) { toast('Nenhuma linha duplicada vazia encontrada.'); break; }
+      confirmSheet(`Remover ${dup.length} ${dup.length === 1 ? 'linha duplicada' : 'linhas duplicadas'}?`, dup.map(i => i.fields?.tag || i.title).join(', ') + '. Só saem linhas repetidas sem medição e sem foto; a primeira de cada ambiente e tipo fica.', 'Remover', async () => {
+        await delMany({items: dup.map(i => i.id)}); toast(`${dup.length} removida(s).`); render(); }); break; }
     case 'casc-preset': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key), pr = CASC_PRESETS[b.dataset.v], f = {...(it.fields || {}), preset: b.dataset.v, n: pr.rows.length};
       pr.rows.forEach(([r, c], i) => { f['ref' + (i + 1)] = r; f['crit' + (i + 1)] = c; }); it.fields = f; await put('items', it); render(); break; }
     case 'casc-add': { await flushGuideFields(); const it = await ensureStepItem(view.id, b.dataset.key); it.fields = {...(it.fields || {}), n: Math.max(1, +it.fields?.n || 1) + 1}; await put('items', it); render(); break; }
