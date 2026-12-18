@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OmniField · Relatório de Campo</title>
-<meta name="theme-color" content="#0B3B60">
+<meta name="theme-color" content="#070A18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -462,8 +462,225 @@ main:has(#qt){max-width:1100px}
 .qtcard>.btn{border-radius:0;overflow-wrap:anywhere;padding:10px}
 #qt>.row .btn{padding:6px 10px;min-width:130px}
 
+/* ================= tema v30: visual "soft glass" ================= */
+:root{
+  --bg:#EEF1F8; --surface:rgba(255,255,255,.72); --surface-solid:#FFFFFF; --surface2:#E9EDF4; --text:#111318; --muted:#6B7280; --line:rgba(17,19,24,.08);
+  --accent:#111318; --accent-2:#2A2E37; --accent-ink:#FFFFFF; --accent-text:#2952FF; --accent-soft:#E7ECFF;
+  --blue:#2952FF; --teal:#4A93A8; --yellow:#F2E544; --ink:#111318;
+  --radius:26px; --radius-sm:16px; --pill:999px;
+  --glass:blur(18px) saturate(140%);
+  --shadow:0 1px 2px rgba(17,19,24,.04),0 8px 24px rgba(17,19,24,.05);
+}
+:root[data-theme="dark"]{
+  --bg:#0C0E13; --surface:rgba(28,31,40,.72); --surface-solid:#1C1F28; --surface2:#262A35; --text:#F1F3F8; --muted:#9AA1B2; --line:rgba(255,255,255,.08);
+  --accent:#F1F3F8; --accent-2:#C9CEDA; --accent-ink:#111318; --accent-text:#7C97FF; --accent-soft:#1D2547; --shadow:none;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C0E13; --surface:rgba(28,31,40,.72); --surface-solid:#1C1F28; --surface2:#262A35; --text:#F1F3F8; --muted:#9AA1B2; --line:rgba(255,255,255,.08);
+  --accent:#F1F3F8; --accent-2:#C9CEDA; --accent-ink:#111318; --accent-text:#7C97FF; --accent-soft:#1D2547; --shadow:none; } }
+
+body{background:var(--bg);background-image:radial-gradient(1200px 700px at 0% 0%,#DCE3F7 0,transparent 60%),radial-gradient(1000px 700px at 100% 30%,#E6F2DF 0,transparent 55%);background-attachment:fixed;letter-spacing:-.005em}
+:root[data-theme="dark"] body{background-image:radial-gradient(900px 600px at 0% 0%,rgba(41,82,255,.16) 0,transparent 60%),radial-gradient(900px 600px at 100% 30%,rgba(74,147,168,.12) 0,transparent 55%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background-image:radial-gradient(900px 600px at 0% 0%,rgba(41,82,255,.16) 0,transparent 60%),radial-gradient(900px 600px at 100% 30%,rgba(74,147,168,.12) 0,transparent 55%)}}
+body::before,body[data-view]::before{background:transparent!important}
+
+/* superfícies em vidro */
+.panel,.group,.insp,.kpi,.mlist,.obcard,.obpanel,.card,.stat,.pr,.crumbs,.qa,.add-photo{background:var(--surface);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line)!important;box-shadow:var(--shadow)}
+.panel,.group,.insp,.mlist,.obpanel,.crumbs{border-radius:var(--radius)}
+.card,.kpi,.stat,.pr,.obcard{border-radius:22px}
+.obcard-h{background:transparent;border-bottom:1px solid var(--line)}
+.sheet{background:var(--surface-solid);border-radius:30px 30px 0 0}
+.backdrop{background:rgba(17,19,24,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* cabeçalhos */
+.apphdr,.top,.obtop,.eqtabs{background:rgba(255,255,255,.55);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-bottom:1px solid var(--line)}
+:root[data-theme="dark"] .apphdr,:root[data-theme="dark"] .top,:root[data-theme="dark"] .obtop,:root[data-theme="dark"] .eqtabs{background:rgba(12,14,19,.6)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.apphdr,.top,.obtop,.eqtabs){background:rgba(12,14,19,.6)}}
+.apphdr-in{padding:10px 16px}
+.apphdr-t small,.obtop-t small{color:var(--muted);letter-spacing:.08em}
+.apphdr-t b,.obtop-t b{font-weight:700;letter-spacing:-.01em}
+.omni{border-radius:50%;background:var(--surface-solid)}
+.ltitle h1,.obhead h1{font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.top h1{font-weight:600}
+
+/* navegação em pílulas */
+.apphdr-nav{gap:4px;background:var(--surface);border:1px solid var(--line);padding:4px;border-radius:var(--pill)}
+.apphdr-nav button{border-radius:var(--pill);min-height:38px;padding:0 16px;font-weight:600;color:var(--text);border:0}
+.apphdr-nav button:hover{background:var(--surface2)}
+@media (max-width:640px){.apphdr-nav button{padding:0 10px}}
+
+/* estado selecionado: pílula preta (como na referência) */
+.tseg button[aria-pressed="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"],.eqtabs button[aria-pressed="true"],.obpavs button[aria-pressed="true"],.apphdr-nav button[aria-current="page"],.tab[aria-current="page"]{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
+:root[data-theme="dark"] :is(.tseg button[aria-pressed="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"],.eqtabs button[aria-pressed="true"],.obpavs button[aria-pressed="true"],.apphdr-nav button[aria-current="page"]){background:#F1F3F8!important;border-color:#F1F3F8!important;color:#111318!important}
+.obpavs button[aria-pressed="true"] i{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.seg button.ok[aria-pressed="true"]{background:var(--ok-soft)!important;border-color:var(--ok)!important;color:var(--ok)!important}
+.seg button.anomalia[aria-pressed="true"]{background:var(--bad-soft)!important;border-color:var(--bad)!important;color:var(--bad)!important}
+
+/* botões */
+.btn{border-radius:var(--pill);min-height:46px;padding:0 22px;font-weight:600;letter-spacing:-.005em;transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(17,19,24,.18)}
+.btn.primary:hover{background:#2A2E37}
+:root[data-theme="dark"] .btn.primary{background:#F1F3F8;color:#111318}
+.btn.ghost{background:var(--surface);border:1px solid var(--line)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+.btn.ghost:hover{background:var(--surface-solid)}
+.btn.danger{background:#E5484D}
+.text-btn{border-radius:var(--pill);padding:0 14px;color:var(--text);font-weight:600}
+.text-btn:hover{background:var(--surface2)}
+.obtop .btn,.obbtn-t,.obbtn-s{border-radius:var(--pill)}
+.obbtn-g{background:var(--ink)!important;color:#fff!important}
+.obbtn-d{background:var(--blue)!important;color:#fff!important}
+.obbtn-t{background:var(--surface2);color:var(--text)}
+.obbtn-s{background:var(--surface);color:var(--text)}
+
+/* botões de ícone redondos (como os ··· e ↗ da referência) */
+.icon-btn{border-radius:50%;background:var(--surface);border:1px solid var(--line);width:42px;height:42px}
+.icon-btn:hover{background:var(--surface-solid)}
+.icon-btn.sm{width:34px;height:34px}
+.icon-btn svg{width:19px;height:19px}
+.ico,.obeq{border-radius:50%}
+.ico.blue,.obeq{background:var(--accent-soft);color:var(--accent-text)}
+.obzoom button,.map-z button,.bkdup button{border-radius:50%}
+.obzoom .obedit{border-radius:var(--pill)}
+.fab,.fab-float{background:var(--ink);box-shadow:0 10px 24px rgba(17,19,24,.28)}
+.fab{border-color:var(--bg)}
+:root[data-theme="dark"] :is(.fab,.fab-float){background:#F1F3F8;color:#111318}
+
+/* chips, pavimentos, abas do equipamento */
+.chip,.obpavs button,.eqtabs button,.path button{border-radius:var(--pill)!important;background:var(--surface);border:1px solid var(--line)}
+.obpavs{background:transparent;border-bottom:0}
+.eqtabs button{font-weight:600}
+.seg button,.tseg button{border-radius:var(--pill)}
+.fmt{border-radius:var(--pill)}
+
+/* campos */
+.inp,.lq,.obsel{background:rgba(255,255,255,.85);border:1px solid rgba(17,19,24,.10);border-radius:14px}
+:root[data-theme="dark"] :is(.inp,.lq,.obsel){background:var(--surface2);border-color:var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.inp,.lq,.obsel){background:var(--surface2);border-color:var(--line)}}
+.inp:focus,.lq:focus{outline:2px solid var(--blue);outline-offset:0;background:#fff}
+:root[data-theme="dark"] :is(.inp:focus,.lq:focus){background:var(--surface-solid)}
+
+/* início: cartões coloridos */
+.hero{background:transparent;color:var(--text);padding:18px 18px 18px;border-radius:0}
+.hero .hi b{font-size:30px;font-weight:600;letter-spacing:-.03em}
+.hero .hi small,.hero .co{color:var(--muted);opacity:1}
+.avatar{background:var(--surface-solid);color:var(--text);border:1px solid var(--line)}
+.hero .icon-btn{color:var(--text);background:var(--surface)}
+.quick{margin:4px auto 0;gap:12px}
+.qa{min-height:132px;border-radius:24px;padding:18px;justify-content:space-between;font-size:16px;color:#fff;border:0!important}
+.qa:nth-child(1){background:var(--blue)}
+.qa:nth-child(2){background:var(--teal)}
+.qa:nth-child(3){background:var(--ink)}
+.qa:nth-child(4){background:var(--yellow);color:var(--ink)}
+.qa i{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+.stat b,.kpi b{font-weight:600;letter-spacing:-.03em}
+.pr{border-radius:var(--pill)!important;padding:12px 16px}
+
+/* listas */
+.lrow{border-bottom:1px solid var(--line)}
+.lrow .main{min-height:62px;padding:10px 12px 10px 16px}
+.lrow .main:hover,.mrow:hover,.obrow:hover{background:rgba(17,19,24,.03)}
+.mrow,.obrow{border-top:1px solid var(--line)}
+
+/* selos de tipo e desvio em pílula */
+.mbadge,.bktag,.cbadge,.inum,.ppill,.mdev,.pst,.remed,.offok{border-radius:var(--pill)!important}
+.mbadge.t-ins{background:var(--blue)}.mbadge.t-ret{background:#1F9D6B}.mbadge.t-exa{background:#E5484D}.mbadge.t-ext{background:#E08A00}.mbadge.t-hid{background:var(--teal)}
+
+/* tabela rápida */
+.lqt th{border-bottom:1px solid var(--line)}
+.lq{border-radius:12px}
+.lqadd .btn{border-radius:var(--pill)}
+
+/* folha (bottom sheet) e toast */
+.menu-item{border-radius:14px}
+.menu-item:hover{background:var(--surface2)}
+.toast{border-radius:var(--pill);padding:12px 20px;background:var(--ink);color:#fff;box-shadow:0 10px 30px rgba(17,19,24,.25)}
+
+/* barra inferior */
+.bottom,.tabs{background:rgba(255,255,255,.7);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-top:1px solid var(--line)}
+:root[data-theme="dark"] :is(.bottom,.tabs){background:rgba(12,14,19,.7)}
+
+/* computador: mais respiro */
+@media (min-width:900px){
+  main{max-width:880px;padding-top:20px}
+  .quick{grid-template-columns:repeat(4,1fr);max-width:848px}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--surface:#FFFFFF} :root[data-theme="dark"]{--surface:#1C1F28}
+}
+/* tema v30: escuro como padrão (preto, estilo da 3ª referência) */
+:root{--hl:#E4F33A}
+:root[data-theme="dark"]{
+  --bg:#08080A; --surface:rgba(28,28,32,.78); --surface-solid:#1A1A1E; --surface2:#26262C; --text:#F5F5F7; --muted:#8E8E96; --line:rgba(255,255,255,.07);
+  --accent-text:#B9A6FF; --accent-soft:rgba(124,92,255,.16); --ink:#F5F5F7;
+  --ok:#3DD68C; --ok-soft:rgba(61,214,140,.14); --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.14); --warn:#FFB547; --warn-soft:rgba(255,181,71,.14);
+}
+:root[data-theme="dark"] body{background:#08080A;background-image:radial-gradient(800px 500px at 10% -10%,rgba(124,92,255,.18) 0,transparent 60%),radial-gradient(700px 500px at 110% 20%,rgba(255,138,61,.10) 0,transparent 55%)}
+:root[data-theme="dark"] :is(.apphdr,.top,.obtop,.eqtabs,.bottom,.tabs){background:rgba(8,8,10,.72)}
+:root[data-theme="dark"] .qa:nth-child(1){background:linear-gradient(135deg,#FF8A3D 0%,#8B5CF6 100%)}
+:root[data-theme="dark"] .qa:nth-child(2){background:#1F1F24;border:1px solid var(--line)!important}
+:root[data-theme="dark"] .qa:nth-child(4){background:var(--hl);color:#111}
+:root[data-theme="dark"] .omni{background:#fff}
+:root[data-theme="dark"] .icon-btn{background:rgba(255,255,255,.06)}
+:root[data-theme="dark"] .btn.ghost{background:rgba(255,255,255,.06)}
+:root[data-theme="dark"] .obbtn-d{background:linear-gradient(135deg,#FF8A3D,#8B5CF6)!important;color:#fff!important}
+:root[data-theme="dark"] .obbtn-g{background:#F5F5F7!important;color:#111!important}
+:root[data-theme="dark"] .obmap{background:#000}
+:root[data-theme="dark"] .toast{background:#F5F5F7;color:#111}
+:root[data-theme="dark"] .mbadge.t-ins{background:#7C5CFF}
+:root[data-theme="dark"] .ico.blue,:root[data-theme="dark"] .obeq{background:rgba(124,92,255,.16);color:#B9A6FF}
+.inp:focus,.lq:focus{outline-color:var(--hl)}
+:root[data-theme="dark"] :is(.inp:focus,.lq:focus){outline:2px solid var(--hl)}
+.offok{background:rgba(228,243,58,.18);color:#7A8400}
+:root[data-theme="dark"] .offok{color:var(--hl)}
+/* mini-gráfico projeto × medido (cartões tipo "exame") */
+.obrow{align-items:center}
+.mbar{position:relative;display:block;height:8px;border-radius:999px;background:var(--surface2);margin-top:8px;max-width:260px;overflow:visible}
+.mbar i{display:block;height:100%;border-radius:999px;background:var(--ok)}
+.mbar.l-warn i{background:var(--warn)} .mbar.l-bad i{background:var(--bad)} .mbar.l-none i{background:var(--dim)}
+.mbar em{position:absolute;top:-3px;bottom:-3px;left:66.67%;width:2px;border-radius:2px;background:var(--text);opacity:.55}
+.mdev{font-size:14px;padding:7px 12px}
+.obcard{background:var(--surface)}
+.obcard-h b{font-size:15.5px}
+/* cabeçalho no celular */
+body[data-view="folder"],body[data-view="pend"],body[data-view="more"],body[data-view="home"]{padding-top:70px}
+@media (max-width:640px){.apphdr-t small{display:none}.apphdr-in{padding:8px 12px}body[data-view="folder"],body[data-view="pend"],body[data-view="more"],body[data-view="home"]{padding-top:64px}}
+html{background:var(--bg)}
+body{min-height:100vh;background-repeat:no-repeat!important;background-attachment:fixed}
+.offok{white-space:nowrap}
+.obpavs button[aria-pressed="true"] i{background:rgba(127,127,127,.25)!important;color:inherit!important}
+.obsec-row .btn{white-space:nowrap}
+@media (max-width:560px){.obtop .btn{width:42px;min-height:42px;padding:0;border-radius:50%}.obsec-row .btn{width:44px;padding:0;border-radius:50%}.obtop-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* dashboard do pavimento (estilo da 4ª referência) */
+:root[data-theme="dark"]{--bg:#070A18;--surface:rgba(23,27,52,.72);--surface-solid:#151935;--surface2:#232848;--line:rgba(160,170,255,.10);--accent-text:#9DA3FF;--accent-soft:rgba(108,108,255,.18)}
+:root[data-theme="dark"] body{background:#070A18;background-image:radial-gradient(900px 600px at 0% -10%,rgba(88,80,236,.28) 0,transparent 60%),radial-gradient(800px 600px at 110% 40%,rgba(168,85,247,.14) 0,transparent 55%)}
+:root[data-theme="dark"] :is(.apphdr,.top,.obtop,.eqtabs,.bottom,.tabs){background:rgba(7,10,24,.72)}
+.dash{display:grid;gap:12px;margin:0 0 16px}
+.dscore{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+.dlbl{font-size:13px;color:var(--muted)}
+.dbig{display:block;font-size:46px;font-weight:700;letter-spacing:-.04em;line-height:1.05}.dbig small{font-size:22px;font-weight:600}
+.dbig em{font-style:normal;font-size:15px;font-weight:600;color:var(--accent-text);letter-spacing:0}
+.dscore p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.dring{--p:0;width:104px;height:104px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;background:conic-gradient(#6C6CFF calc(var(--p)*1%),var(--surface2) 0)}
+.dring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--surface-solid)}
+.dring span{position:relative;font-weight:700;font-size:17px}
+.dtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dtile{padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--line);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);display:flex;flex-direction:column;gap:4px;min-width:0}
+.dtile-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.dtile-h i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface2)}.dtile-h i svg{width:15px;height:15px}
+.dtile b{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:4px}.dtile b small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.dtile p{margin:0;font-size:12px;color:var(--muted)}
+.dtile em{font-style:normal;font-size:11.5px;align-self:flex-start;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.t-ok .dtile-h i{color:var(--ok);background:var(--ok-soft)}.t-warn .dtile-h i{color:var(--warn);background:var(--warn-soft)}.t-bad .dtile-h i{color:var(--bad);background:var(--bad-soft)}
+.t-pend .dtile-h i{color:var(--accent-text);background:var(--accent-soft)}.t-none .dtile-h i{color:var(--muted)}
+.t-ok b{color:var(--ok)}.t-warn b{color:var(--warn)}.t-bad b{color:var(--bad)}
+.dseg{display:flex;gap:4px;height:10px;margin:14px 0 8px}.dseg i{border-radius:999px;min-width:0}.dseg i[style*="flex:0"]{display:none}
+.s-ok{background:var(--ok)}.s-warn{background:var(--warn)}.s-bad{background:var(--bad)}.s-none{background:var(--surface2)}
+@media (max-width:560px){.dtiles{grid-template-columns:1fr 1fr}.dbig{font-size:40px}.dring{width:88px;height:88px}}
 </style>
-<script>try{var t=localStorage.getItem('rc_theme')||'light';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -550,7 +767,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 28, APP_DATE = '14/12/2026';
+const APP_VERSION = 30, APP_DATE = '17/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -897,7 +1114,8 @@ async function renderMore(){
     <div class="sec"><h2>Aplicativo</h2></div>
     <div class="group">${row('version', I.save, 'Versão ' + APP_VERSION, 'Atualizada em ' + APP_DATE + ' · toque para verificar', 'blue')}
       ${row('grilles', I.sheet, 'Grelhas e difusores', 'Fórmulas dos fabricantes para a calculadora de vazão')}
-      ${row('theme', I.grid, 'Aparência', ({dark:'Escuro', light:'Claro', auto:'Automático (igual ao celular)'})[(() => { try { return localStorage.getItem('rc_theme') || 'light'; } catch (e) { return 'light'; } })()] + ' · toque para trocar')}
+      ${row('gemini', I.img, 'Leitura automática (Gemini)', getGeminiConfig() ? 'Chave salva neste aparelho · lê o visor nas fotos' : 'Sem chave · toque para configurar')}
+      ${row('theme', I.grid, 'Aparência', ({dark:'Escuro', light:'Claro', auto:'Automático (igual ao celular)'})[(() => { try { return localStorage.getItem('rc_theme') || 'dark'; } catch (e) { return 'dark'; } })()] + ' · toque para trocar')}
       ${row('save-phone', I.img, 'Salvar fotos também no celular', (await getSetting('savePhone')) ? 'Ligado: oferece salvar após cada foto' : 'Desligado')}</div>
     ${isWsAdmin() ? `<div class="sec"><h2>Empresa</h2></div><div class="group">${row('ws', I.case, 'Empresa ativa: ' + esc(cloud.orgName || company.name || ''), 'Trocar de empresa ou criar uma nova', 'blue')}</div>` : ''}
     <div class="sec"><h2>Equipe na nuvem</h2></div>
@@ -1784,12 +2002,19 @@ function phEditSheet(phId){
         <div class="two"><div class="field"><label class="lb" for="pe-v">${amb ? 'Temperatura (°C)' : 'Valor'}</label><input class="inp" id="pe-v" inputmode="decimal" value="${esc(ph.rv || '')}"></div>
         ${amb ? `<div class="field"><label class="lb" for="pe-u">Umidade (%UR)</label><input class="inp" id="pe-u" inputmode="decimal" value="${esc(ph.rur || '')}"></div>`
           : units.length > 1 ? `<div class="field"><span class="lb">Unidade</span><div class="seg tseg">${units.map(u => `<button data-u="${u}" aria-pressed="${u === unit}">${u}</button>`).join('')}</div></div>` : ''}</div>
+        ${getGeminiConfig() ? `<button class="btn ghost block" data-c="ai" style="margin-bottom:10px">Ler visor automaticamente</button><p class="hint" id="pe-ai" aria-live="polite" style="margin:-4px 0 10px"></p>` : ''}
         <div class="row"><button class="btn ghost" data-c="zoom">${I.img}Ampliar</button><button class="btn ghost" data-c="sk">${I.edit}Riscar</button><button class="btn ghost" data-c="del">${I.trash}Excluir</button></div>
         <button class="btn primary block" data-c="ok" style="margin-top:10px">Salvar leitura</button>`);
       setTimeout(() => $('#pe-v', s)?.focus(), 80);
       s.addEventListener('click', async ev => {
         const ub = ev.target.closest('[data-u]'); if (ub) { unit = ub.dataset.u; s.querySelectorAll('[data-u]').forEach(x => x.setAttribute('aria-pressed', x === ub)); return; }
         const b = ev.target.closest('[data-c]'); if (!b) return;
+        if (b.dataset.c === 'ai') { const o = $('#pe-ai', s); o.textContent = 'Lendo o visor…'; b.disabled = true;
+          try { const r = await gemReadDisplay(ph.blob instanceof Blob ? ph.blob : phSrc(ph));
+            if (r.valor === null) o.textContent = 'Não consegui ler o visor nesta foto.';
+            else { $('#pe-v', s).value = String(r.valor).replace('.', ','); const ub2 = s.querySelector(`[data-u="${r.unidade}"]`); if (ub2) ub2.click();
+              o.textContent = `Lido: ${fmtN(r.valor, 2)} ${r.unidade} (confiança ${r.confianca}). Confira antes de salvar.`; }
+          } catch (e) { o.textContent = e.message; } b.disabled = false; return; }
         if (b.dataset.c === 'zoom') { zoomPhoto(phSrc(ph)); return; }
         if (b.dataset.c === 'sk') { closeSheet(); openSketch(ph.id); return; }
         if (b.dataset.c === 'del') { closeSheet(); const it2 = await get('items', ph.itemId); if (it2) { it2.photoIds = (it2.photoIds || []).filter(x => x !== ph.id); await put('items', it2); } await delMany({photos:[ph.id]}); render(); return; }
@@ -1819,6 +2044,72 @@ async function grillesSheet(){
     });
   };
   draw();
+}
+/* ---------- leitura automática (Google Gemini) ---------- */
+const GEM_DEF_MODEL = 'gemini-flash-latest';
+function getGeminiConfig(){
+  try { const k = localStorage.getItem('rc_gemini_key') || ''; return k ? {apiKey: k, model: localStorage.getItem('rc_gemini_model') || GEM_DEF_MODEL} : null; } catch (e) { return null; }
+}
+function gemErr(status, msg){
+  if (!navigator.onLine) return 'Sem internet.';
+  if (status === 400 && /api key/i.test(msg || '')) return 'Chave inválida.';
+  if (status === 401 || status === 403) return 'Chave inválida ou sem permissão para a API Gemini.';
+  if (status === 404) return 'Modelo não encontrado. Confira o nome do modelo.';
+  if (status === 429) return 'Limite de uso atingido. Tente de novo em alguns minutos.';
+  return 'Erro ' + (status || '') + (msg ? ': ' + msg : '');
+}
+async function gemCall(parts, cfg = getGeminiConfig(), json = false){
+  if (!cfg) throw new Error('Cadastre a chave em Mais → Leitura automática (Gemini).');
+  let r;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`, {method:'POST',
+      headers:{'Content-Type':'application/json', 'x-goog-api-key': cfg.apiKey},
+      body: JSON.stringify({contents:[{parts}], ...(json ? {generationConfig:{responseMimeType:'application/json'}} : {})})});
+  } catch (e) { throw new Error(navigator.onLine ? 'Não foi possível falar com o Google.' : 'Sem internet.'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(gemErr(r.status, d?.error?.message));
+  return (d.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+}
+async function gemImagePart(src){
+  const blob = src instanceof Blob ? src : await (await fetch(src)).blob();
+  const bmp = await createImageBitmap(blob);
+  const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  return {inline_data:{mime_type:'image/jpeg', data: cv.toDataURL('image/jpeg', 0.85).split(',')[1]}};
+}
+async function gemReadDisplay(src){
+  const txt = await gemCall([await gemImagePart(src), {text:'Esta é a foto do visor de um instrumento de medição (anemômetro, balômetro, manômetro ou termo-higrômetro). Leia o valor principal mostrado no visor. Responda só em JSON: {"valor": número lido (use ponto como decimal, ou null se não der para ler), "unidade": "m/s" ou "m3/h" ou "Pa" ou "°C" ou outra que aparecer no visor, "confianca": "alta" ou "media" ou "baixa"}.'}], undefined, true);
+  let o; try { o = JSON.parse(txt.replace(/^```(json)?|```$/g, '')); } catch (e) { throw new Error('Resposta inesperada do Gemini.'); }
+  const u = String(o.unidade || '').replace(/m3\/h|m\^3\/h/i, 'm³/h').replace(/^C$|^ºC$/i, '°C');
+  return {valor: o.valor === null || o.valor === undefined || o.valor === '' ? null : Number(String(o.valor).replace(',', '.')), unidade: u, confianca: o.confianca || ''};
+}
+function geminiSheet(){
+  const cfg = getGeminiConfig() || {apiKey:'', model: GEM_DEF_MODEL};
+  const s = openSheet(`<h2>Leitura automática (Gemini)</h2><p class="hint" style="margin:-6px 0 14px">Lê o número do visor do anemômetro nas fotos. Crie a chave em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. A chave fica salva só neste aparelho e não vai para backup, nuvem nem relatório.</p>
+    <div class="field"><label class="lb" for="gm-k">Chave da API</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="inp" id="gm-k" type="password" autocomplete="off" spellcheck="false" value="${esc(cfg.apiKey)}" placeholder="AIza…" style="flex:1"><button class="btn ghost" data-c="eye" aria-label="Mostrar ou ocultar a chave" style="flex:0 0 auto;width:auto;padding:0 14px">Ver</button></div></div>
+    <div class="field"><label class="lb" for="gm-m">Modelo</label><input class="inp" id="gm-m" autocomplete="off" spellcheck="false" value="${esc(cfg.model)}"></div>
+    <button class="btn primary block" data-c="save">Salvar</button>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" data-c="test">Testar chave</button><button class="btn ghost" data-c="photo">${I.img}Testar leitura de visor</button><button class="btn ghost" data-c="del">${I.trash}Apagar chave</button></div>
+    <p class="hint" id="gm-out" style="margin-top:12px" aria-live="polite"></p><div id="gm-img"></div>`);
+  const out = (m, ok) => { const o = $('#gm-out', s); o.textContent = m; o.style.color = ok === true ? 'var(--ok, #1a7f37)' : ok === false ? 'var(--bad, #c0392b)' : ''; };
+  const cur = () => ({apiKey: $('#gm-k', s).value.trim(), model: $('#gm-m', s).value.trim() || GEM_DEF_MODEL});
+  s.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
+    if (c === 'eye') { const k = $('#gm-k', s); k.type = k.type === 'password' ? 'text' : 'password'; b.textContent = k.type === 'password' ? 'Ver' : 'Ocultar'; return; }
+    if (c === 'save') { const v = cur(); try { if (v.apiKey) { localStorage.setItem('rc_gemini_key', v.apiKey); localStorage.setItem('rc_gemini_model', v.model); } else localStorage.removeItem('rc_gemini_key'); } catch (e) {}
+      out(v.apiKey ? 'Chave salva neste aparelho.' : 'Nenhuma chave salva.', !!v.apiKey); return; }
+    if (c === 'del') { confirmSheet('Apagar a chave?', 'A leitura automática para de funcionar neste aparelho até você colocar outra chave.', 'Apagar', () => { try { localStorage.removeItem('rc_gemini_key'); } catch (e) {} toast('Chave apagada.'); }); return; }
+    if (c === 'test') { const v = cur(); if (!v.apiKey) { out('Cole a chave primeiro.', false); return; } out('Testando…');
+      try { await gemCall([{text:'Responda apenas OK'}], v); out('Chave funcionando.', true); } catch (e) { out(e.message, false); } return; }
+    if (c === 'photo') { const v = cur(); if (!v.apiKey) { out('Cole a chave primeiro.', false); return; }
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = async () => { const f = inp.files?.[0]; if (!f) return; const url = URL.createObjectURL(f);
+        $('#gm-img', s).innerHTML = `<img src="${url}" alt="" style="width:100%;max-height:30vh;object-fit:contain;background:#000;border-radius:12px;margin-top:8px">`; out('Lendo a foto…');
+        try { localStorage.setItem('rc_gemini_key', v.apiKey); localStorage.setItem('rc_gemini_model', v.model); } catch (e) {}
+        try { const r = await gemReadDisplay(f); out(r.valor === null ? 'Não consegui ler o visor nesta foto.' : `Valor: ${fmtN(r.valor, 2)} ${r.unidade} · confiança ${r.confianca}`, r.valor !== null); } catch (e) { out(e.message, false); } };
+      inp.click(); }
+  });
 }
 function stepsSheet(p, then){
   const sel = new Set(selOf(p));
@@ -3133,7 +3424,7 @@ async function renderObra(){
     return gs.map(g => { const mem = its.filter(i => vazParse(i.step)?.g === g && vazParse(i.step)?.t).sort(byOrder), b = ambBalance(p, mem, g);
       return `<div class="obcard"><div class="obcard-h"><div><b>${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</b><span>${esc(p.name)}${b.vol ? ' · Vol ' + fmtN(b.vol, 1) + ' m³' : ''}</span></div>
         <div class="obbal">Ins <b>${fmtN(b.ins, 0)}</b> · Exa/Ret <b>${fmtN(b.out, 0)}</b><br>Bal <b class="${b.bal >= 0 ? 'pos' : 'neg'}">${b.bal > 0 ? '+' : ''}${fmtN(b.bal, 0)} m³/h</b>${b.ach !== null ? ' (' + b.ach.toFixed(1).replace('.', ',') + ' ACH)' : ''}</div></div>
-        ${mem.map(i => { const m = pinMeas(i), f = i.fields || {}; return `<button class="obrow" data-act="mopen" data-id="${i.id}"><span><b>${esc(f.tag || f.pin || VZT[vazParse(i.step).t] + ' ' + vazParse(i.step).n)}</b><small>${esc([f.term, f.local].filter(Boolean).join(' · ') || VZT[vazParse(i.step).t])}</small><small>Proj: ${esc(f.proj || '—')} m³/h · Med: ${m.v !== null ? fmtN(m.v, 0) : '—'} m³/h</small></span><span class="mdev d-${m.lvl}">${fmtDv(m.d)} ${m.lvl === 'ok' ? 'OK' : m.lvl === 'warn' ? 'Ajuste' : m.lvl === 'bad' ? 'Fora' : ''}</span></button>`; }).join('')}</div>`; }); }).join('');
+        ${mem.map(i => { const m = pinMeas(i), f = i.fields || {}; return `<button class="obrow" data-act="mopen" data-id="${i.id}"><span><b>${esc(f.tag || f.pin || VZT[vazParse(i.step).t] + ' ' + vazParse(i.step).n)}</b><small>${esc([f.term, f.local].filter(Boolean).join(' · ') || VZT[vazParse(i.step).t])}</small><small>Proj: ${esc(f.proj || '—')} m³/h · Med: ${m.v !== null ? fmtN(m.v, 0) : '—'} m³/h</small>${(() => { const a = numVal(f.proj); if (!a || m.v === null) return ''; const w = Math.min(100, m.v / (a * 1.5) * 100); return `<span class="mbar l-${m.lvl}" aria-hidden="true"><i style="width:${w.toFixed(1)}%"></i><em></em></span>`; })()}</span><span class="mdev d-${m.lvl}">${fmtDv(m.d)} ${m.lvl === 'ok' ? 'OK' : m.lvl === 'warn' ? 'Ajuste' : m.lvl === 'bad' ? 'Fora' : ''}</span></button>`; }).join('')}</div>`; }); }).join('');
   const title = path.map(f => f.name).join(' · ');
   app.innerHTML = `
   <header class="obtop">${OMNI_MARK}
@@ -3148,6 +3439,17 @@ async function renderObra(){
   <main class="obmain">
     <div class="obhead"><div><h1>${esc(pav.name)}</h1><p>${esc(title)} · Critério TAB ±10%</p></div>
       <div class="obstats"><span>TAB: <b>${okN}/${withDev.length}</b></span><span>Equipamentos: <b>${projects.length}</b></span><span>Pendências: <b class="bad">${abertas.length}</b></span></div></div>
+    ${(() => { const pct = withDev.length ? Math.round(okN / withDev.length * 100) : 0, warnN = withDev.filter(m => m.lvl === 'warn').length, badN = withDev.filter(m => m.lvl === 'bad').length, semN = meas.length - withDev.length;
+      const q = !withDev.length ? 'Sem dados' : pct >= 85 ? 'Ótimo' : pct >= 60 ? 'Bom' : 'Atenção';
+      const tile = (cls, ic, t, v, u, d, n) => `<div class="dtile ${cls}"><div class="dtile-h"><i>${ic}</i><span>${t}</span></div><b>${v}<small>${u}</small></b><p>${d}</p><em>${n}</em></div>`;
+      return `<section class="dash"><div class="dscore"><div><span class="dlbl">Índice TAB do pavimento</span><b class="dbig">${pct}<small>%</small> <em>${q}</em></b><p>${okN} de ${withDev.length} terminais dentro de ±10%</p></div>
+        <div class="dring" style="--p:${pct}"><span>${okN}/${withDev.length}</span></div></div>
+        <div class="dtiles">${tile('t-ok', I.flag, 'Dentro do critério', okN, ' term.', 'Desvio até ±10%', 'Critério: ±10%')}
+          ${tile('t-warn', I.flag, 'Ajuste fino', warnN, ' term.', 'Entre 10% e 20%', 'Informativo')}
+          ${tile('t-bad', I.flag, 'Fora do critério', badN, ' term.', 'Acima de 20%', 'Gera pendência')}
+          ${tile('t-pend', I.clip, 'Pendências abertas', abertas.length, '', pends.length - abertas.length + ' sanadas', 'Equip.: ' + projects.length)}
+          ${tile('t-none', I.cam, 'Sem leitura', semN, ' term.', 'Aguardando medição', 'Total: ' + meas.length)}
+          <div class="dtile t-bar"><div class="dtile-h"><span>Distribuição</span></div><div class="dseg">${withDev.length ? `<i class="s-ok" style="flex:${okN}"></i><i class="s-warn" style="flex:${warnN}"></i><i class="s-bad" style="flex:${badN}"></i>` : '<i class="s-none" style="flex:1"></i>'}</div><p>OK · Ajuste · Fora</p></div></div></section>`; })()}
     <section class="obpanel">
       <div class="obbar"><div class="chips" style="margin:0">${[['all', 'Todos os pinos'], ['tab', 'TAB / Vazão'], ['pend', 'Pendências']].map(([k, l]) => `<button class="chip" data-act="ob-layer" data-f="${k}" aria-pressed="${layer === k}">${l}</button>`).join('')}</div>
         <div class="obzoom"><button data-act="ob-zoom" data-d="-0.5">−</button><span>${Math.round(oz * 100)}%</span><button data-act="ob-zoom" data-d="0.5">+</button>
@@ -4119,7 +4421,7 @@ document.addEventListener('click', async e => {
     case 'mopen': { const it = await get('items', id); if (!it) break; const p0 = await get('projects', it.projectId), its = await byIdx('items', 'projectId', p0.id);
       const v = vazParse(it.step), key = v ? 'vaz_' + v.g : it.step, k = guideSteps(its, p0).findIndex(s => s.key === key);
       if (k < 0) go({name:'item', id: it.id}); else go({name:'guide', id: p0.id, step: k}); break; }
-    case 'theme': { const order = ['dark', 'light', 'auto']; let t = 'light'; try { t = localStorage.getItem('rc_theme') || 'light'; } catch (e) {}
+    case 'theme': { const order = ['dark', 'light', 'auto']; let t = 'dark'; try { t = localStorage.getItem('rc_theme') || 'dark'; } catch (e) {}
       t = order[(order.indexOf(t) + 1) % 3]; try { localStorage.setItem('rc_theme', t); } catch (e) {}
       if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; render(); break; }
     case 'company': profilesSheet(); break;
@@ -4201,6 +4503,7 @@ document.addEventListener('click', async e => {
     case 'pin-item': { const it = await get('items', id); if (it) openPlantMap(it.projectId, {placeItemId: it.id}); break; }
     case 'phedit': phEditSheet(id); break;
     case 'grilles': grillesSheet(); break;
+    case 'gemini': geminiSheet(); break;
     case 'calc-use': { const it = await ensureStepItem(view.id, b.dataset.key); it.fields = {...(it.fields || {}), v: b.dataset.val}; await put('items', it); toast('Vazão medida preenchida.'); render(); break; }
     case 'calc-all': { for (const it of (await byIdx('items', 'projectId', view.id)).filter(i => (i.step || '').startsWith('vaz_'))) { it.fields = {...(it.fields || {}), grelha: b.dataset.g}; await put('items', it); } toast('Grelha aplicada a todos os pontos.'); render(); break; }
     case 'guide': { const p0 = await get('projects', view.id); if (!p0.stepsSel) { stepsSheet(p0, () => document.querySelector('[data-act=guide]')?.click()); break; }
