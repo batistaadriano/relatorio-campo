@@ -679,6 +679,19 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .dseg{display:flex;gap:4px;height:10px;margin:14px 0 8px}.dseg i{border-radius:999px;min-width:0}.dseg i[style*="flex:0"]{display:none}
 .s-ok{background:var(--ok)}.s-warn{background:var(--warn)}.s-bad{background:var(--bad)}.s-none{background:var(--surface2)}
 @media (max-width:560px){.dtiles{grid-template-columns:1fr 1fr}.dbig{font-size:40px}.dring{width:88px;height:88px}}
+
+/* v31: adicionar ambientes rápido */
+.lqadd-top{align-items:center;flex-wrap:wrap;padding:4px 12px 0}.lqadd-top .hint{margin:0}
+.lq-ambh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lq-q{display:flex;gap:6px}
+.lqchip{min-height:30px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface2);color:var(--text)}
+.lqchip.t-ins{color:#fff;background:var(--blue);border-color:transparent}.lqchip.t-ret{color:#fff;background:#1F9D6B;border-color:transparent}.lqchip.t-exa{color:#fff;background:#E5484D;border-color:transparent}
+:root[data-theme="dark"] .lqchip.t-ins{background:#7C5CFF}
+.lqst{display:grid;grid-template-columns:auto 1fr 36px 26px 36px minmax(110px,150px);align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lqst:last-child{border-bottom:0}.lqst-l{font-size:14px;font-weight:600}.lqst b{text-align:center;font-size:16px}
+.lqst-b{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);font-size:18px;font-weight:700}
+.lqst-p{min-height:38px;padding:6px 10px;font-size:15px}
+@media (max-width:480px){.lqst{grid-template-columns:auto 1fr 34px 22px 34px;}.lqst-p{grid-column:1/-1}}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -767,7 +780,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 30, APP_DATE = '17/12/2026';
+const APP_VERSION = 31, APP_DATE = '17/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -3757,7 +3770,7 @@ async function renderLanc(){
     const ambs = Object.entries(p.vazAmb || {}).filter(([, v]) => v);
     let rows = '';
     for (const g of gs) {
-      rows += `<tr class="lq-amb"><td colspan="5">${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</td></tr>`;
+      rows += `<tr class="lq-amb"><td colspan="5"><div class="lq-ambh"><span>${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</span><span class="lq-q">${['ins', 'ret', 'exa'].map(k => `<button class="lqchip t-${k}" data-act="lq-quick" data-id="${p.id}" data-g="${g}" data-t="${k}" aria-label="Adicionar ${VZT[k]} em ${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}">+ ${({ins:'INS', ret:'RET', exa:'EXA'})[k]}</button>`).join('')}</span></div></td></tr>`;
       for (const it of its.filter(i => vazParse(i.step).g === g)) { const f = it.fields || {}, t = vazParse(it.step).t;
         rows += `<tr><td><input class="lq lq-tag" data-id="${it.id}" data-k="tag" value="${esc(f.tag || '')}" placeholder="${LQ_PFX[t]}…"></td>
           <td><span class="mbadge t-${t}">${({ins:'INS', ret:'RET', exa:'EXA', ext:'AEX'})[t]}</span></td>
@@ -3767,9 +3780,10 @@ async function renderLanc(){
     }
     body += `<section class="obpanel lqbox"><div class="obsec"><b>${esc(p.name)}</b><small>${its.length} ${its.length === 1 ? 'medição' : 'medições'} · Enter vai para a próxima linha</small></div>
       <div class="lqwrap"><table class="lqt"><thead><tr><th>TAG</th><th>Tipo</th><th>Projeto</th><th>Medido</th><th>Desvio</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="hint" style="padding:12px">Nenhuma medição ainda. Use + Linha.</td></tr>'}</tbody></table></div>
+      <div class="lqadd lqadd-top"><button class="btn primary" data-act="lq-ambs" data-id="${p.id}">${I.plus}Adicionar ambientes</button><span class="hint">Cria vários de uma vez, já com INS e RET</span></div>
       <div class="lqadd"><select class="inp" id="lqa-${p.id}">${ambs.map(([g, n]) => `<option value="${g}">${esc(n)}</option>`).join('')}<option value="new">+ Novo ambiente…</option></select>
         <select class="inp" id="lqt-${p.id}">${Object.entries(VZT).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
-        <button class="btn primary" data-act="lq-add" data-id="${p.id}">${I.plus}Linha</button></div></section>`;
+        <button class="btn ghost" data-act="lq-add" data-id="${p.id}">${I.plus}Linha</button></div></section>`;
   }
   app.innerHTML = `
   <header class="top"><button class="icon-btn" data-act="lanc-back" aria-label="Voltar">${I.back}</button>
@@ -3781,19 +3795,70 @@ async function renderLanc(){
 }
 async function lancAdd(pid){
   const p = await get('projects', pid), t = $('#lqt-' + pid).value; let gv = $('#lqa-' + pid).value;
-  const make = async g => {
-    const its = await byIdx('items', 'projectId', pid), same = its.filter(i => vazParse(i.step)?.t === t).sort(byOrder);
-    const n = Math.max(0, ...its.map(i => vazParse(i.step)).filter(x => x && x.g === g && x.t === t).map(x => x.n)) + 1;
-    const last = same.filter(i => i.fields?.tag).pop(), m = /^(.*?)(\d+)$/.exec(last?.fields?.tag || '');
-    const tag = m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : '';
-    const it = await ensureStepItem(pid, `vaz_${g}_${t}_${n}`); it.fields = {...(it.fields || {}), tag, term: last?.fields?.term || '', grelha: last?.fields?.grelha || it.fields?.grelha || ''};
-    await put('items', it); view.focus = it.id; render();
-  };
+  const make = async g => { const it = await lqNewLine(pid, g, t, lqTplGet()['p' + t]); view.focus = it.id; render(); };
   if (gv === 'new') return promptSheet('Novo ambiente', 'Nome do ambiente', '', 'Criar', async name => {
     const p2 = await get('projects', pid), its = await byIdx('items', 'projectId', pid);
     const g = Math.max(p2.vazN || 0, ...Object.keys(p2.vazAmb || {}).map(Number), ...its.map(i => vazParse(i.step)?.g || 0), 0) + 1;
     p2.vazAmb = {...(p2.vazAmb || {}), [g]: name}; p2.vazN = g; p2.stepsSel = [...new Set([...(selOf(p2)), 'vaz'])]; await put('projects', p2); make(g); });
   make(+gv);
+}
+/* ---------- v31: criar vários ambientes de uma vez, com INS/RET prontos ---------- */
+async function lqNewLine(pid, g, t, proj){
+  const its = await byIdx('items', 'projectId', pid), same = its.filter(i => vazParse(i.step)?.t === t).sort(byOrder);
+  const n = Math.max(0, ...its.map(i => vazParse(i.step)).filter(x => x && x.g === g && x.t === t).map(x => x.n)) + 1;
+  let last = null, m = null;
+  for (const i of same) { const mm = /^(.*?)(\d+)$/.exec(i.fields?.tag || ''); if (mm && (!m || +mm[2] >= +m[2])) { m = mm; last = i; } }
+  last ||= same.filter(i => i.fields?.tag).pop();
+  const tag = m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : LQ_PFX[t] + '01';
+  const it = await ensureStepItem(pid, `vaz_${g}_${t}_${n}`);
+  it.fields = {...(it.fields || {}), tag, term: last?.fields?.term || '', grelha: last?.fields?.grelha || it.fields?.grelha || '', ...(proj ? {proj: String(proj)} : {})};
+  await put('items', it); return it;
+}
+function lqTplGet(){ try { return {ins:1, ret:1, exa:0, ext:0, pins:'', pret:'', pexa:'', pext:'', ...JSON.parse(localStorage.getItem('rc_lq_tpl') || '{}')}; } catch (e) { return {ins:1, ret:1, exa:0, ext:0}; } }
+function lqTplSet(v){ try { localStorage.setItem('rc_lq_tpl', JSON.stringify(v)); } catch (e) {} }
+function lqSeries(base, from, to, pad){
+  const a = parseInt(from), b = parseInt(to); if (isNaN(a) || isNaN(b) || b < a || b - a > 199) return [];
+  const out = []; for (let k = a; k <= b; k++) out.push(`${base}${base && !/[\s\-_]$/.test(base) ? ' ' : ''}${String(k).padStart(pad, '0')}`.trim()); return out;
+}
+async function lqAmbSheet(pid){
+  const p = await get('projects', pid), names = Object.values(p.vazAmb || {}).filter(Boolean);
+  const lastName = names[names.length - 1] || '', mm = /^(.*?)\s*(\d+)\s*$/.exec(lastName);
+  const base0 = mm ? mm[1] : (lastName || 'Box'), next0 = mm ? +mm[2] + 1 : 1, pad0 = mm ? mm[2].length : 2;
+  const tp = lqTplGet(); let mode = 'serie';
+  const stepper = (k, l) => `<div class="lqst"><span class="mbadge t-${k}">${({ins:'INS', ret:'RET', exa:'EXA', ext:'AEX'})[k]}</span><span class="lqst-l">${l}</span>
+    <button type="button" class="lqst-b" data-st="${k}" data-d="-1" aria-label="Menos ${l}">−</button><b id="lqn-${k}">${tp[k] || 0}</b><button type="button" class="lqst-b" data-st="${k}" data-d="1" aria-label="Mais ${l}">+</button>
+    <input class="inp lqst-p" id="lqp-${k}" inputmode="decimal" placeholder="Projeto m³/h" value="${esc(tp['p' + k] || '')}" aria-label="Vazão de projeto de ${l}"></div>`;
+  const s = openSheet(`<h2>Adicionar ambientes</h2><p class="hint" style="margin:-6px 0 12px">${esc(p.name)} · cria todos de uma vez, já com as linhas de medição.</p>
+    <div class="seg tseg" style="margin-bottom:12px"><button data-m="serie" aria-pressed="true">Em série</button><button data-m="lista" aria-pressed="false">Lista de nomes</button></div>
+    <div id="lqm-serie"><div class="field"><label class="lb" for="lqs-b">Nome base</label><input class="inp" id="lqs-b" value="${esc(base0)}" placeholder="Ex.: Box Feminino"></div>
+      <div class="two"><div class="field"><label class="lb" for="lqs-a">Do número</label><input class="inp" id="lqs-a" inputmode="numeric" value="${String(next0).padStart(pad0, '0')}"></div>
+      <div class="field"><label class="lb" for="lqs-z">Até o número</label><input class="inp" id="lqs-z" inputmode="numeric" value="${String(next0 + 5).padStart(pad0, '0')}"></div></div></div>
+    <div id="lqm-lista" hidden><div class="field"><label class="lb" for="lqs-l">Um ambiente por linha</label><textarea class="inp" id="lqs-l" rows="5" placeholder="Guarda Pertences&#10;Box 401&#10;Box 402"></textarea></div></div>
+    <div class="field"><span class="lb">Linhas em cada ambiente</span>${stepper('ins', 'Insuflamento')}${stepper('ret', 'Retorno')}${stepper('exa', 'Exaustão')}${stepper('ext', 'Ar externo')}</div>
+    <p class="hint" id="lqs-prev" style="margin:0 0 12px;color:var(--text)"></p>
+    <button class="btn primary block" data-c="ok">Criar ambientes</button>`);
+  const cnt = {ins: tp.ins || 0, ret: tp.ret || 0, exa: tp.exa || 0, ext: tp.ext || 0};
+  const list = () => mode === 'serie' ? lqSeries($('#lqs-b', s).value.trim(), $('#lqs-a', s).value, $('#lqs-z', s).value, Math.max(1, $('#lqs-a', s).value.trim().length))
+    : $('#lqs-l', s).value.split('\n').map(x => x.trim()).filter(Boolean);
+  const prev = () => { const L = list(), per = cnt.ins + cnt.ret + cnt.exa + cnt.ext;
+    $('#lqs-prev', s).textContent = L.length ? `Vai criar ${L.length} ${L.length === 1 ? 'ambiente' : 'ambientes'} (${L.slice(0, 3).join(', ')}${L.length > 3 ? '…' : ''}) com ${per} ${per === 1 ? 'linha' : 'linhas'} cada = ${L.length * per} medições.` : 'Preencha os nomes dos ambientes.'; };
+  s.addEventListener('input', prev); prev();
+  s.addEventListener('click', async ev => {
+    const mb = ev.target.closest('[data-m]'); if (mb) { mode = mb.dataset.m; s.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === mb)); $('#lqm-serie', s).hidden = mode !== 'serie'; $('#lqm-lista', s).hidden = mode !== 'lista'; prev(); return; }
+    const sb = ev.target.closest('[data-st]'); if (sb) { const k = sb.dataset.st; cnt[k] = Math.max(0, Math.min(6, cnt[k] + +sb.dataset.d)); $('#lqn-' + k, s).textContent = cnt[k]; prev(); return; }
+    const ok = ev.target.closest('[data-c="ok"]'); if (!ok) return;
+    const L = list(), per = cnt.ins + cnt.ret + cnt.exa + cnt.ext; if (!L.length || !per) { prev(); return; }
+    const pv = k => $('#lqp-' + k, s).value.trim();
+    lqTplSet({...cnt, pins: pv('ins'), pret: pv('ret'), pexa: pv('exa'), pext: pv('ext')});
+    ok.disabled = true; ok.textContent = 'Criando…';
+    const p2 = await get('projects', pid), its = await byIdx('items', 'projectId', pid);
+    let g = Math.max(p2.vazN || 0, ...Object.keys(p2.vazAmb || {}).map(Number), ...its.map(i => vazParse(i.step)?.g || 0), 0);
+    const gs = []; p2.vazAmb = {...(p2.vazAmb || {})}; for (const nm of L) { g++; p2.vazAmb[g] = nm; gs.push(g); }
+    p2.vazN = g; p2.stepsSel = [...new Set([...(selOf(p2)), 'vaz'])]; await put('projects', p2);
+    let first = null;
+    for (const gg of gs) for (const k of ['ins', 'ret', 'exa', 'ext']) for (let c = 0; c < cnt[k]; c++) { const it = await lqNewLine(pid, gg, k, pv(k)); first ||= it; }
+    closeSheet(); toast(`${L.length} ${L.length === 1 ? 'ambiente criado' : 'ambientes criados'}.`); view.focus = first?.id; render();
+  });
 }
 const lqT = {};
 document.addEventListener('input', e => { const el = e.target; if (!el.classList.contains('lq')) return; setSaveState('saving'); const k = el.dataset.id + el.dataset.k;
@@ -4385,6 +4450,8 @@ document.addEventListener('click', async e => {
     case 'lanc-pav': go({name:'lanc', id: view.pav, kind:'pav', back: view.id}); break;
     case 'lanc-back': if (view.kind === 'pav') go({name:'obra', id: view.back || await obraOf(view.id), pav: view.id}); else go({name:'project', id: view.id}); break;
     case 'lq-add': await lancAdd(id); break;
+    case 'lq-ambs': await lqAmbSheet(id); break;
+    case 'lq-quick': { const it = await lqNewLine(id, +b.dataset.g, b.dataset.t, lqTplGet()['p' + b.dataset.t]); view.focus = it.id; render(); break; }
     case 'go-obra': { const ob = await pickObra(); if (ob) go({name:'obra', id: ob}); else go({name:'folder', id: null}); break; }
     case 'to-obra': { const p0 = await get('projects', id); const ob = p0 ? await obraOf(pid0(p0)) : null; if (ob) go({name:'obra', id: ob, pav: pid0(p0)}); else go({name:'folder', id: p0 ? pid0(p0) : null}); break; }
     case 'ob-nav': menu('Menu', [{icon:'folderO', label:'Pastas (organizar clientes, obras e pavimentos)', run: () => go({name:'folder', id: null})},
