@@ -720,6 +720,27 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .pdimg{cursor:zoom-in}
 .sk.crop{z-index:45}
 .sheet:has(.pdcard) .row .btn{white-space:nowrap;flex:1 1 auto}
+
+/* v36: marcador P de pendência */
+.pmark{flex:none!important;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background:var(--bad);box-shadow:0 0 0 4px var(--bad-soft);border:0;cursor:pointer;transition:transform .12s}
+.pmark:hover{transform:scale(1.08)}.pmark.af{background:var(--warn);box-shadow:0 0 0 4px var(--warn-soft);font-size:11px;color:#111}
+.pbtn{display:inline-flex;align-items:center;gap:8px;margin-top:8px;min-height:34px;padding:0 14px 0 4px;border-radius:999px;background:var(--bad-soft);color:var(--bad);font-weight:700;font-size:13px;border:1px solid transparent}
+.pbtn i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bad);color:#fff;font-style:normal;font-weight:800;font-size:13px}
+.pbtn.af{background:var(--warn-soft);color:var(--warn)}.pbtn.af i{background:var(--warn);color:#111;font-size:10px}
+.obcard.has-p{border-color:rgba(255,107,107,.35)!important}
+.obrow{cursor:pointer}.obrow:focus-visible{outline:2px solid var(--hl);outline-offset:-2px}
+.dtile-btn{text-align:left;cursor:pointer;font:inherit;color:inherit}.dtile-btn:hover{border-color:rgba(255,107,107,.45)!important}
+.t-bad .dtile-h i{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:var(--bad)}
+
+/* v37: prévia no formato da mensagem do WhatsApp */
+.wabub{background:#144D37;border-radius:14px 14px 14px 4px;padding:4px;margin-bottom:10px;max-width:420px}
+.wabub-img img{width:100%;max-height:260px;object-fit:cover;border-radius:10px;background:#fff;display:block}
+.wabub-prev{color:#E9EDEF;font-size:14px;line-height:1.45;padding:8px 8px 6px}
+.wabub .pdtxt{display:none}
+.wabub.edit .pdtxt{display:block;margin:6px 0 0;min-height:180px}.wabub.edit .wabub-prev{display:none}
+.pdcard .row .btn.primary{background:#25D366!important;color:#0b1a12!important;box-shadow:none}
+.sheet:has(.pdcard) #pd-img:has(img){display:none}
+.wabub-img img{cursor:zoom-in}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -808,7 +829,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 35, APP_DATE = '19/12/2026';
+const APP_VERSION = 37, APP_DATE = '19/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -3302,7 +3323,7 @@ function eqTabs(p, active){
 }
 function devPill(proj, v, key, tol){
   const T = numVal(tol) || 10, a = numVal(proj), m = numVal(v), b = m === null ? null : Math.abs(m), d = a && b !== null ? (b - a) / a * 100 : null;
-  const l = d === null ? 'none' : Math.abs(d) <= T ? 'ok' : Math.abs(d) <= 2 * T ? 'warn' : 'bad';
+  const l = d === null ? 'none' : d < -2 * T ? 'bad' : Math.abs(d) > T ? 'warn' : 'ok';
   return `<span class="mdev d-${l}" data-dev="${key}" data-tol="${T}">${d === null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + '%'}</span>`;
 }
 
@@ -3317,7 +3338,7 @@ const ST_RGB = {ok:[22, 163, 74], warn:[217, 119, 6], bad:[225, 29, 72]};
 function pinMeas(it){
   const f = it?.fields || {}, a = numVal(f.proj), m = numVal(f.v), v = m === null ? null : Math.abs(m), d = a && v !== null ? (v - a) / a * 100 : null;
   const T = numVal(f.tol) || 10;
-  return {v, d, lvl: d === null ? 'none' : Math.abs(d) <= T ? 'ok' : Math.abs(d) <= 2 * T ? 'warn' : 'bad'};
+  return {v, d, lvl: d === null ? 'none' : d < -2 * T ? 'bad' : Math.abs(d) > T ? 'warn' : 'ok'};
 }
 
 /* ---------- TAB: tipo de terminal e efeito cascata (pressurização) ---------- */
@@ -3458,7 +3479,7 @@ async function renderObra(){
   const pends = items.filter(i => i.kind === 'pend'), abertas = pends.filter(i => i.fields?.st !== 'sanada');
   const plants = await plantsUp(pav.id), pl = plants.find(x => x.projectId === 'folder:' + pav.id) || plants[0];
   const layer = view.ol || 'all', oz = view.oz || 1;
-  const lvlOf = d => d === null ? 'none' : Math.abs(d) <= 10 ? 'ok' : Math.abs(d) <= 20 ? 'warn' : 'bad';
+  const lvlOf = d => d === null ? 'none' : d < -20 ? 'bad' : Math.abs(d) > 10 ? 'warn' : 'ok';
   const fmtDv = d => d === null ? '—' : (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + '%';
   const pinsHtml = pl ? (pl.pins || []).filter(pn => ids.includes(pn.pid)).filter(pn => layer === 'all' || (layer === 'pend' ? pn.t === 'pend' : pn.t !== 'pend')).map(pn => {
     if (pn.t === 'pend') { const it = items.find(i => i.id === pn.itemId); if (!it) return '';
@@ -3470,9 +3491,11 @@ async function renderObra(){
     return cascRows(i.fields || {}).filter(r => r.ref || r.v).map(r => ({i, r, amb: p?.vazAmb?.[i.step.slice(5)] || '', st: cascStatus(r.crit, r.v)})); });
   const ambCards = projects.flatMap(p => { const its = items.filter(i => i.projectId === p.id), gs = [...new Set(its.map(i => vazParse(i.step)).filter(v => v && v.t).map(v => v.g))].sort((a, b) => a - b);
     return gs.map(g => { const mem = its.filter(i => vazParse(i.step)?.g === g && vazParse(i.step)?.t).sort(byOrder), b = ambBalance(p, mem, g);
-      return `<div class="obcard"><div class="obcard-h"><div><b>${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</b><span>${esc(p.name)}${b.vol ? ' · Vol ' + fmtN(b.vol, 1) + ' m³' : ''}</span></div>
+      const pms = mem.map(pinMeas), nP = pms.filter(m => m.lvl === 'bad').length, nF = pms.filter(m => m.lvl === 'warn').length;
+      return `<div class="obcard ${nP ? 'has-p' : ''}"><div class="obcard-h"><div><b>${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</b><span>${esc(p.name)}${b.vol ? ' · Vol ' + fmtN(b.vol, 1) + ' m³' : ''}</span>
+        ${nP || nF ? `<button class="pbtn ${nP ? '' : 'af'}" data-act="gpend" data-id="${p.id}" data-g="${g}" title="Gerar pendência deste ambiente"><i>${nP ? 'P' : 'AF'}</i>${nP ? 'Gerar pendência' : 'Ajuste fino · gerar aviso'}</button>` : ''}</div>
         <div class="obbal">Ins <b>${fmtN(b.ins, 0)}</b> · Exa/Ret <b>${fmtN(b.out, 0)}</b><br>Bal <b class="${b.bal >= 0 ? 'pos' : 'neg'}">${b.bal > 0 ? '+' : ''}${fmtN(b.bal, 0)} m³/h</b>${b.ach !== null ? ' (' + b.ach.toFixed(1).replace('.', ',') + ' ACH)' : ''}</div></div>
-        ${mem.map(i => { const m = pinMeas(i), f = i.fields || {}; return `<button class="obrow" data-act="mopen" data-id="${i.id}"><span><b>${esc(f.tag || f.pin || VZT[vazParse(i.step).t] + ' ' + vazParse(i.step).n)}</b><small>${esc([f.term, f.local].filter(Boolean).join(' · ') || VZT[vazParse(i.step).t])}</small><small>Proj: ${esc(f.proj || '—')} m³/h · Med: ${m.v !== null ? fmtN(m.v, 0) : '—'} m³/h</small>${(() => { const a = numVal(f.proj); if (!a || m.v === null) return ''; const w = Math.min(100, m.v / (a * 1.5) * 100); return `<span class="mbar l-${m.lvl}" aria-hidden="true"><i style="width:${w.toFixed(1)}%"></i><em></em></span>`; })()}</span><span class="mdev d-${m.lvl}">${fmtDv(m.d)} ${m.lvl === 'ok' ? 'OK' : m.lvl === 'warn' ? 'Ajuste' : m.lvl === 'bad' ? 'Fora' : ''}</span></button>`; }).join('')}</div>`; }); }).join('');
+        ${mem.map(i => { const m = pinMeas(i), f = i.fields || {}; return `<div class="obrow" role="button" tabindex="0" data-act="mopen" data-id="${i.id}"><span><b>${esc(f.tag || f.pin || VZT[vazParse(i.step).t] + ' ' + vazParse(i.step).n)}</b><small>${esc([f.term, f.local].filter(Boolean).join(' · ') || VZT[vazParse(i.step).t])}</small><small>Proj: ${esc(f.proj || '—')} m³/h · Med: ${m.v !== null ? fmtN(m.v, 0) : '—'} m³/h</small>${(() => { const a = numVal(f.proj); if (!a || m.v === null) return ''; const w = Math.min(100, m.v / (a * 1.5) * 100); return `<span class="mbar l-${m.lvl}" aria-hidden="true"><i style="width:${w.toFixed(1)}%"></i><em></em></span>`; })()}</span>${m.lvl === 'bad' ? `<button class="pmark" data-act="gpend" data-id="${p.id}" data-g="${g}" aria-label="Pendência: gerar mensagem" title="Pendência: toque para gerar">P</button>` : ''}<span class="mdev d-${m.lvl}">${fmtDv(m.d)} ${m.lvl === 'ok' ? 'OK' : m.lvl === 'warn' ? 'Ajuste fino' : m.lvl === 'bad' ? 'Pendência' : ''}</span></div>`; }).join('')}</div>`; }); }).join('');
   const title = path.map(f => f.name).join(' · ');
   app.innerHTML = `
   <header class="obtop">${OMNI_MARK}
@@ -3493,11 +3516,11 @@ async function renderObra(){
       return `<section class="dash"><div class="dscore"><div><span class="dlbl">Índice TAB do pavimento</span><b class="dbig">${pct}<small>%</small> <em>${q}</em></b><p>${okN} de ${withDev.length} terminais dentro de ±10%</p></div>
         <div class="dring" style="--p:${pct}"><span>${okN}/${withDev.length}</span></div></div>
         <div class="dtiles">${tile('t-ok', I.flag, 'Dentro do critério', okN, ' term.', 'Desvio até ±10%', 'Critério: ±10%')}
-          ${tile('t-warn', I.flag, 'Ajuste fino', warnN, ' term.', 'Entre 10% e 20%', 'Informativo')}
-          ${tile('t-bad', I.flag, 'Fora do critério', badN, ' term.', 'Acima de 20%', 'Gera pendência')}
+          ${tile('t-warn', I.flag, 'Ajuste fino', warnN, ' term.', '−10% a −20% ou acima de +10%', 'Informativo')}
+          <button class="dtile t-bad dtile-btn" data-act="gpend-list"><div class="dtile-h"><i>P</i><span>Pendências para enviar</span></div><b>${badN}<small> term.</small></b><p>Abaixo de −20% do projeto</p><em>Toque para ver e enviar</em></button>
           ${tile('t-pend', I.clip, 'Pendências abertas', abertas.length, '', pends.length - abertas.length + ' sanadas', 'Equip.: ' + projects.length)}
           ${tile('t-none', I.cam, 'Sem leitura', semN, ' term.', 'Aguardando medição', 'Total: ' + meas.length)}
-          <div class="dtile t-bar"><div class="dtile-h"><span>Distribuição</span></div><div class="dseg">${withDev.length ? `<i class="s-ok" style="flex:${okN}"></i><i class="s-warn" style="flex:${warnN}"></i><i class="s-bad" style="flex:${badN}"></i>` : '<i class="s-none" style="flex:1"></i>'}</div><p>OK · Ajuste · Fora</p></div></div></section>`; })()}
+          <div class="dtile t-bar"><div class="dtile-h"><span>Distribuição</span></div><div class="dseg">${withDev.length ? `<i class="s-ok" style="flex:${okN}"></i><i class="s-warn" style="flex:${warnN}"></i><i class="s-bad" style="flex:${badN}"></i>` : '<i class="s-none" style="flex:1"></i>'}</div><p>OK · Ajuste fino · Pendência</p></div></div></section>`; })()}
     <section class="obpanel">
       <div class="obbar"><div class="chips" style="margin:0">${[['all', 'Todos os pinos'], ['tab', 'TAB / Vazão'], ['pend', 'Pendências']].map(([k, l]) => `<button class="chip" data-act="ob-layer" data-f="${k}" aria-pressed="${layer === k}">${l}</button>`).join('')}</div>
         <div class="obzoom"><button data-act="ob-zoom" data-d="-0.5">−</button><span>${Math.round(oz * 100)}%</span><button data-act="ob-zoom" data-d="0.5">+</button>
@@ -3990,7 +4013,7 @@ async function pendGroups(pid){
   for (const it of its) { const f = it.fields || {}, a = numVal(f.proj), m = numVal(f.v); if (!a || m === null) continue;
     const v = Math.abs(m), d = (v - a) / a * 100, c = pendClass(d); if (!c) continue;
     const vz = vazParse(it.step), amb = p.vazAmb?.[vz.g] || 'Ambiente ' + vz.g;
-    if (!out.has(vz.g)) out.set(vz.g, {amb, rows: []});
+    if (!out.has(vz.g)) out.set(vz.g, {g: vz.g, amb, rows: []});
     out.get(vz.g).rows.push({it, t: vz.t, a, v, d, c, tag: f.tag || ''}); }
   return {p, groups: [...out.values()]};
 }
@@ -4020,8 +4043,8 @@ async function pendSaveImage(pid, blob){
   const ph = {id: uid(), itemId: it.id, projectId: pid, src, tsrc: t.toDataURL('image/jpeg', 0.8), srcV: uid(), w: cv.width, h: cv.height, takenAt: Date.now(), note: 'Croqui · print colado'};
   await put('photos', ph); it.photoIds = [ph.id]; await put('items', it); return ph;
 }
-async function pendSheet2(pid){
-  const {p, groups} = await pendGroups(pid), pav = (await get('folders', pid0(p)))?.name || '';
+async function pendSheet2(pid, onlyG){
+  const r0 = await pendGroups(pid), p = r0.p, groups = onlyG ? r0.groups.filter(x => x.g === +onlyG) : r0.groups, pav = (await get('folders', pid0(p)))?.name || '';
   const date = new Date().toLocaleDateString('pt-BR'); let ph = await pendCroqui(pid);
   const texts = groups.map(g => pendText(p, pav, g, date));
   const imgBox = () => ph ? `<img src="${phSrc(ph)}" alt="Croqui de ${esc(p.name)}" class="pdimg" data-c="crop" title="Toque para recortar">` : `<div class="pdnoimg">Sem croqui neste equipamento. Cole um print (Ctrl+V), escolha uma imagem ou faça o croqui na planta.</div>`;
@@ -4029,16 +4052,22 @@ async function pendSheet2(pid){
     <div id="pd-img">${imgBox()}</div>
     <div class="row" style="margin:8px 0 14px"><button class="btn ghost" data-c="paste">${I.clip}Colar print</button><button class="btn ghost" data-c="file">${I.img}Escolher imagem</button><button class="btn ghost" data-c="croqui">${I.edit}Croqui na planta</button><button class="btn ghost" data-c="crop">✂ Recortar</button><button class="btn ghost" data-c="mark">${I.edit}Circular</button></div>
     ${groups.length ? groups.map((g, k) => `<div class="pdcard"><div class="pdcard-h"><b>${esc(g.amb)}</b><span class="ppill ${g.rows.some(r => r.c === 'media') ? 'pp-Alta' : 'pp-Normal'}">${g.rows.some(r => r.c === 'media') ? 'Média' : 'Ajuste fino'}</span></div>
-      <textarea class="inp pdtxt" id="pd-t${k}" rows="9">${esc(texts[k])}</textarea>
-      <div class="row"><button class="btn primary" data-c="share" data-k="${k}">${I.upload}Enviar no WhatsApp</button><button class="btn ghost" data-c="cimg" data-k="${k}">${I.img}Copiar imagem</button><button class="btn ghost" data-c="ctxt" data-k="${k}">${I.text}Copiar texto</button></div></div>`).join('')
+      <div class="wabub"><div class="wabub-img" data-wimg></div><textarea class="inp pdtxt" id="pd-t${k}" rows="9" aria-label="Texto da pendência">${esc(texts[k])}</textarea><div class="wabub-prev" data-wprev="${k}"></div></div>
+      <div class="row"><button class="btn primary" data-c="share" data-k="${k}">${I.upload}Enviar no WhatsApp</button><button class="btn ghost" data-c="cimg" data-k="${k}">${I.img}Copiar imagem</button><button class="btn ghost" data-c="ctxt" data-k="${k}">${I.text}Copiar texto</button><button class="btn ghost" data-c="edit" data-k="${k}">${I.edit}Editar texto</button></div></div>`).join('')
       : '<p class="hint" style="color:var(--text)">Nenhuma medição fora do critério neste equipamento. Pendência só sai quando o desvio passa de 10%.</p>'}
     <p class="hint" id="pd-msg" aria-live="polite"></p>`);
   const msg = m => { $('#pd-msg', s).textContent = m; };
-  const setImg = async blob => { try { ph = await pendSaveImage(pid, blob); $('#pd-img', s).innerHTML = imgBox(); msg('Imagem salva como croqui do equipamento.'); } catch (e) { msg('Não consegui usar essa imagem.'); } };
+  const waFmt = t => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const syncBub = () => { s.querySelectorAll('[data-wimg]').forEach(el => { el.innerHTML = ph ? `<img src="${phSrc(ph)}" alt="Croqui" data-c="crop" title="Toque para recortar">` : ''; el.hidden = !ph; });
+    s.querySelectorAll('[data-wprev]').forEach(el => { el.innerHTML = waFmt($('#pd-t' + el.dataset.wprev, s).value); }); };
+  s.addEventListener('input', e => { if (e.target.classList.contains('pdtxt')) syncBub(); });
+  new MutationObserver(syncBub).observe($('#pd-img', s), {childList: true}); setTimeout(syncBub, 0);
+  const setImg = async blob => { try { ph = await pendSaveImage(pid, blob); $('#pd-img', s).innerHTML = imgBox(); warm(); msg('Imagem salva como croqui do equipamento.'); } catch (e) { msg('Não consegui usar essa imagem.'); } };
   const onPaste = e => { if (!document.body.contains(s)) { document.removeEventListener('paste', onPaste); return; }
     const f = [...(e.clipboardData?.items || [])].find(x => x.type.startsWith('image/'))?.getAsFile(); if (f) { e.preventDefault(); setImg(f); } };
   document.addEventListener('paste', onPaste);
-  const imgPng = async () => { if (!ph) throw new Error('Coloque o croqui primeiro.'); return pendBlob(phSrc(ph)); };
+  let pngCache = null; const warm = () => { pngCache = null; if (ph) pendBlob(phSrc(ph)).then(b => { pngCache = b; }).catch(() => {}); }; warm();
+  const imgPng = async () => { if (!ph) throw new Error('Coloque o croqui primeiro.'); return pngCache || pendBlob(phSrc(ph)); };
   s.addEventListener('click', async ev => {
     const b = ev.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c, k = b.dataset.k, txt = () => $('#pd-t' + k, s).value;
     if (c === 'paste') { try { const its = await navigator.clipboard.read(); for (const ci of its) { const t = ci.types.find(x => x.startsWith('image/')); if (t) { await setImg(await ci.getType(t)); return; } } msg('Não há imagem copiada. Recorte a região no PDF (Win+Shift+S) e tente de novo, ou aperte Ctrl+V aqui.'); }
@@ -4053,17 +4082,29 @@ async function pendSheet2(pid){
       const res = await cropImage(phSrc(srcPh), 'Recortar o equipamento', fo?.box); if (!res) return;
       try { ph = await pendSaveImage(pid, res.blob); } catch (e) { msg('Não consegui salvar o recorte.'); return; }
       if (res.circle) { document.removeEventListener('paste', onPaste); closeSheet(); openSketch(ph.id, () => pendSheet2(pid)); return; }
-      $('#pd-img', s).innerHTML = imgBox(); msg('Recorte salvo como croqui do equipamento. Toque em Circular para marcar as grelhas.'); return; }
+      $('#pd-img', s).innerHTML = imgBox(); warm(); msg('Recorte salvo como croqui do equipamento. Toque em Circular para marcar as grelhas.'); return; }
+    if (c === 'edit') { const bb = b.closest('.pdcard').querySelector('.wabub'); bb.classList.toggle('edit'); b.lastChild.textContent = bb.classList.contains('edit') ? 'Ver prévia' : 'Editar texto'; syncBub(); return; }
     if (c === 'ctxt') { try { await navigator.clipboard.writeText(txt()); msg('Texto copiado. Cole no WhatsApp.'); } catch (e) { msg('Não consegui copiar o texto.'); } return; }
     if (c === 'cimg') { try { const png = await imgPng(); await navigator.clipboard.write([new ClipboardItem({'image/png': png})]); msg('Imagem copiada. Cole no WhatsApp e depois cole o texto na legenda.'); } catch (e) { msg(e.message || 'Não consegui copiar a imagem.'); } return; }
-    if (c === 'share') { const text = txt();
-      try { let files = []; if (ph) { const png = await imgPng(); files = [new File([png], `pendencia-${p.name}.png`, {type:'image/png'})]; }
-        if (navigator.canShare && navigator.share && (!files.length || navigator.canShare({files}))) { await navigator.share(files.length ? {files, text} : {text}); msg('Enviado para o compartilhamento.'); return; }
-      } catch (e) { if (e.name === 'AbortError') return; }
-      try { await navigator.clipboard.writeText(text); } catch (e) {}
+    if (c === 'share') { const text = txt(), mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+      let png = null; try { png = ph ? (pngCache || await imgPng()) : null; } catch (e) {}
+      if (mobile && png && navigator.canShare && navigator.share) { const files = [new File([png], `pendencia-${p.name}.png`, {type:'image/png'})];
+        try { if (navigator.canShare({files})) { await navigator.share({files, text}); msg('Escolha o grupo de pendências. A imagem vai com o texto na legenda.'); return; } } catch (e) { if (e.name === 'AbortError') return; } }
+      let copied = false; if (png) { try { await navigator.clipboard.write([new ClipboardItem({'image/png': png})]); copied = true; } catch (e) {} }
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
-      msg(ph ? 'Este navegador não envia imagem direto. O texto foi copiado e o WhatsApp abriu; use "Copiar imagem" para colar o croqui.' : 'Texto enviado ao WhatsApp.'); }
+      msg(copied ? 'O WhatsApp abriu com o texto. Escolha o grupo e, na conversa, aperte Ctrl+V: a imagem entra e o texto vai junto como legenda.' : png ? 'O WhatsApp abriu com o texto. Use Copiar imagem e cole (Ctrl+V) na conversa: o texto vira a legenda.' : 'O WhatsApp abriu com o texto. Coloque o croqui para mandar a imagem junto.'); }
   });
+}
+
+async function pendListSheet(fid){
+  const ids = await folderProjectIds(fid), list = [];
+  for (const id of ids) { const r = await pendGroups(id); if (!r.p) continue; for (const g of r.groups) list.push({p: r.p, g}); }
+  list.sort((a, b) => (b.g.rows.some(x => x.c === 'media') - a.g.rows.some(x => x.c === 'media')) || a.p.name.localeCompare(b.p.name));
+  const s = openSheet(`<h2>Pendências para enviar</h2><p class="hint" style="margin:-6px 0 12px">Ambientes com medição fora do critério neste pavimento. Toque para gerar a mensagem com o croqui.</p>
+    ${list.length ? `<div class="mlist">${list.map(x => { const media = x.g.rows.some(r => r.c === 'media');
+      return `<button class="mrow" data-pl="${x.p.id}" data-g="${x.g.g}"><span class="pmark ${media ? '' : 'af'}" aria-hidden="true">${media ? 'P' : 'AF'}</span><span class="mtxt"><b>${esc(x.p.name)} · ${esc(x.g.amb)}</b><span>${x.g.rows.map(r => VZT[r.t] + ' ' + fmtPct(r.d)).join(' · ')}</span></span><span class="ppill ${media ? 'pp-Alta' : 'pp-Normal'}">${media ? 'Média' : 'Ajuste fino'}</span></button>`; }).join('')}</div>`
+      : '<p class="hint" style="color:var(--text)">Nenhuma medição fora do critério neste pavimento.</p>'}`);
+  s.addEventListener('click', ev => { const b = ev.target.closest('[data-pl]'); if (!b) return; closeSheet(); pendSheet2(b.dataset.pl, b.dataset.g); });
 }
 const lqT = {};
 document.addEventListener('input', e => { const el = e.target; if (!el.classList.contains('lq')) return; setSaveState('saving'); const k = el.dataset.id + el.dataset.k;
@@ -4682,7 +4723,8 @@ document.addEventListener('click', async e => {
       openPlantMap(it.projectId, {placePend: it.id}); break; }
     case 'clone-meas': await cloneMeas(b.dataset.key); break;
     case 'meas-menu': measSheet(b.dataset.key); break;
-    case 'gpend': await pendSheet2(id); break;
+    case 'gpend': await pendSheet2(id, b.dataset.g); break;
+    case 'gpend-list': await pendListSheet(view.pav || view.id); break;
     case 'mdel': { const it = await get('items', id); if (!it) break; const f = it.fields || {}, v = vazParse(it.step);
       const nm = [f.tag, v ? VZT[v.t] + ' ' + v.n : it.title].filter(Boolean).join(' · ');
       confirmSheet('Excluir medição?', `${nm}${f.v ? ' (medido ' + f.v + ' m³/h)' : ''}${(it.photoIds || []).length ? ' e ' + it.photoIds.length + ' foto(s)' : ''} serão apagados.`, 'Excluir', async () => {
