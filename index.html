@@ -700,6 +700,14 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .mdel{color:var(--muted)}.mdel:hover{color:var(--bad);background:var(--bad-soft)}
 .mdupbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.mdupbar .hint{margin:0}.mdupbar .btn{min-height:40px}
 .lqdel{width:44px;text-align:center}
+
+/* v33: pendência para WhatsApp */
+.pdimg{width:100%;max-height:42vh;object-fit:contain;background:#fff;border-radius:16px;border:1px solid var(--line)}
+.pdnoimg{border:2px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--muted);font-size:14px}
+.pdcard{border:1px solid var(--line);border-radius:20px;padding:12px;margin-bottom:12px;background:var(--surface2)}
+.pdcard-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pdtxt{font-size:14px;line-height:1.45;min-height:200px;margin-bottom:10px;font-family:inherit}
+.sheet:has(.pdcard){max-width:760px}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -788,7 +796,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 32, APP_DATE = '17/12/2026';
+const APP_VERSION = 33, APP_DATE = '19/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -3259,7 +3267,7 @@ function resumoHtml(p, items, mf){
     <div class="sec"><h2>Medições por terminal</h2></div>
     <div class="chips" role="group" aria-label="Filtro das medições" style="margin-top:0">
       ${[['all', 'Todos'], ['ins', 'Insuflamento'], ['ret', 'Retorno e exaustão']].map(([k, l]) => `<button class="chip" data-act="mfilter" data-f="${k}" aria-pressed="${mf === k}">${l}</button>`).join('')}</div>
-    <div class="mdupbar"><button class="btn ghost" data-act="mdup" data-id="${p.id}">${I.trash}Remover duplicadas</button><span class="hint">Apaga linhas repetidas do mesmo ambiente e tipo que estão sem medição e sem foto</span></div>
+    <div class="mdupbar"><button class="btn primary" data-act="gpend" data-id="${p.id}">${I.flag}Gerar pendência</button><button class="btn ghost" data-act="mdup" data-id="${p.id}">${I.trash}Remover duplicadas</button></div>
     <div class="mlist">${list.map(x => `<div class="mrowwrap"><button class="mrow" data-act="mopen" data-id="${x.i.id}"><span class="mbadge t-${x.t}">${esc(x.badge)}</span>
       <span class="mtxt"><b>${esc(x.name)}</b><span>Projeto ${nv(x.a)} · Medido ${nv(x.b)} m³/h${x.noPh ? ' · <em>sem foto</em>' : ''}</span></span>
       <span class="mdev d-${lvl(x.dev)}">${fmt(x.dev)}</span></button><button class="icon-btn sm mdel" data-act="mdel" data-id="${x.i.id}" aria-label="Excluir ${esc(x.name)}">${I.trash}</button></div>`).join('') || '<p class="hint" style="padding:14px;margin:0">Nenhuma medição neste filtro.</p>'}</div>
@@ -3789,7 +3797,7 @@ async function renderLanc(){
     }
     body += `<section class="obpanel lqbox"><div class="obsec"><b>${esc(p.name)}</b><small>${its.length} ${its.length === 1 ? 'medição' : 'medições'} · Enter vai para a próxima linha</small></div>
       <div class="lqwrap"><table class="lqt"><thead><tr><th>TAG</th><th>Tipo</th><th>Projeto</th><th>Medido</th><th>Desvio</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="hint" style="padding:12px">Nenhuma medição ainda. Use + Linha.</td></tr>'}</tbody></table></div>
-      <div class="lqadd lqadd-top"><button class="btn primary" data-act="lq-ambs" data-id="${p.id}">${I.plus}Adicionar ambientes</button><span class="hint">Cria vários de uma vez, já com INS e RET</span></div>
+      <div class="lqadd lqadd-top"><button class="btn primary" data-act="lq-ambs" data-id="${p.id}">${I.plus}Adicionar ambientes</button><button class="btn ghost" data-act="gpend" data-id="${p.id}">${I.flag}Gerar pendência</button></div>
       <div class="lqadd"><select class="inp" id="lqa-${p.id}">${ambs.map(([g, n]) => `<option value="${g}">${esc(n)}</option>`).join('')}<option value="new">+ Novo ambiente…</option></select>
         <select class="inp" id="lqt-${p.id}">${Object.entries(VZT).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
         <button class="btn ghost" data-act="lq-add" data-id="${p.id}">${I.plus}Linha</button></div></section>`;
@@ -3867,6 +3875,82 @@ async function lqAmbSheet(pid){
     let first = null;
     for (const gg of gs) for (const k of ['ins', 'ret', 'exa', 'ext']) for (let c = 0; c < cnt[k]; c++) { const it = await lqNewLine(pid, gg, k, pv(k)); first ||= it; }
     closeSheet(); toast(`${L.length} ${L.length === 1 ? 'ambiente criado' : 'ambientes criados'}.`); view.focus = first?.id; render();
+  });
+}
+/* ---------- v33: pendência pronta para o WhatsApp (croqui + texto) ---------- */
+const PEND_FINE = 10, PEND_MID = 20; // até ±10% OK · −10 a −20% e acima de +10% = Ajuste fino · abaixo de −20% = Média
+function pendClass(d){ if (d === null) return null; if (d < -PEND_MID) return 'media'; if (Math.abs(d) > PEND_FINE) return 'fino'; return null; }
+const fmtPct = d => (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + '%';
+async function pendGroups(pid){
+  const p = await get('projects', pid), its = (await byIdx('items', 'projectId', pid)).filter(i => vazParse(i.step)?.t).sort(byOrder);
+  const out = new Map();
+  for (const it of its) { const f = it.fields || {}, a = numVal(f.proj), m = numVal(f.v); if (!a || m === null) continue;
+    const v = Math.abs(m), d = (v - a) / a * 100, c = pendClass(d); if (!c) continue;
+    const vz = vazParse(it.step), amb = p.vazAmb?.[vz.g] || 'Ambiente ' + vz.g;
+    if (!out.has(vz.g)) out.set(vz.g, {amb, rows: []});
+    out.get(vz.g).rows.push({it, t: vz.t, a, v, d, c, tag: f.tag || ''}); }
+  return {p, groups: [...out.values()]};
+}
+function pendText(p, pav, g, date){
+  const crit = g.rows.some(r => r.c === 'media') ? 'Média' : 'Ajuste fino';
+  const lines = g.rows.map(r => `• Identificamos vazão ${r.d < 0 ? 'abaixo' : 'acima'} do critério de projeto no ${VZT[r.t]}${g.rows.filter(x => x.t === r.t).length > 1 && r.tag ? ' (' + r.tag + ')' : ''}, com leitura medida de ${fmtN(r.v, 0)} m³/h frente ao projetado de ${fmtN(r.a, 0)} m³/h (desvio de ${fmtPct(r.d)}).`);
+  return `*Data:* ${date}\n*Local:* ${pav ? pav + ' — ' : ''}${g.amb}\n*Equipamento:* ${p.name}\n\n*Apontamento:*\n${lines.join('\n')}\n\n*Criticidade:* ${crit}`;
+}
+async function pendCroqui(pid){
+  const its = (await byIdx('items', 'projectId', pid)).filter(i => i.kind === 'croqui' || i.kind === 'pendimg');
+  const phs = (await Promise.all(its.flatMap(i => (i.photoIds || []).map(id => get('photos', id))))).filter(Boolean).sort((a, b) => (b.takenAt || 0) - (a.takenAt || 0));
+  return phs[0] || null;
+}
+async function pendBlob(src){ // devolve PNG (para copiar) a partir da imagem do croqui
+  const b0 = src instanceof Blob ? src : await (await fetch(src)).blob();
+  const bmp = await createImageBitmap(b0), sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+async function pendSaveImage(pid, blob){
+  const bmp = await createImageBitmap(blob), sc = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  const src = cv.toDataURL('image/jpeg', 0.88), t = document.createElement('canvas'), ts = 240 / Math.max(cv.width, cv.height);
+  t.width = Math.round(cv.width * ts); t.height = Math.round(cv.height * ts); t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+  const it = await createItem(pid, {title: 'Croqui', desc: ''}); it.kind = 'croqui'; it.order = 900;
+  const ph = {id: uid(), itemId: it.id, projectId: pid, src, tsrc: t.toDataURL('image/jpeg', 0.8), srcV: uid(), w: cv.width, h: cv.height, takenAt: Date.now(), note: 'Croqui · print colado'};
+  await put('photos', ph); it.photoIds = [ph.id]; await put('items', it); return ph;
+}
+async function pendSheet2(pid){
+  const {p, groups} = await pendGroups(pid), pav = (await get('folders', pid0(p)))?.name || '';
+  const date = new Date().toLocaleDateString('pt-BR'); let ph = await pendCroqui(pid);
+  const texts = groups.map(g => pendText(p, pav, g, date));
+  const imgBox = () => ph ? `<img src="${phSrc(ph)}" alt="Croqui de ${esc(p.name)}" class="pdimg">` : `<div class="pdnoimg">Sem croqui neste equipamento. Cole um print (Ctrl+V), escolha uma imagem ou faça o croqui na planta.</div>`;
+  const s = openSheet(`<h2>Pendência para o WhatsApp</h2><p class="hint" style="margin:-6px 0 12px">${esc(p.name)} · Ajuste fino: −10% a −20% ou acima de +10%. Média: abaixo de −20%.</p>
+    <div id="pd-img">${imgBox()}</div>
+    <div class="row" style="margin:8px 0 14px"><button class="btn ghost" data-c="paste">${I.clip}Colar print</button><button class="btn ghost" data-c="file">${I.img}Escolher imagem</button><button class="btn ghost" data-c="croqui">${I.edit}Croqui na planta</button></div>
+    ${groups.length ? groups.map((g, k) => `<div class="pdcard"><div class="pdcard-h"><b>${esc(g.amb)}</b><span class="ppill ${g.rows.some(r => r.c === 'media') ? 'pp-Alta' : 'pp-Normal'}">${g.rows.some(r => r.c === 'media') ? 'Média' : 'Ajuste fino'}</span></div>
+      <textarea class="inp pdtxt" id="pd-t${k}" rows="9">${esc(texts[k])}</textarea>
+      <div class="row"><button class="btn primary" data-c="share" data-k="${k}">${I.upload}Enviar no WhatsApp</button><button class="btn ghost" data-c="cimg" data-k="${k}">${I.img}Copiar imagem</button><button class="btn ghost" data-c="ctxt" data-k="${k}">${I.text}Copiar texto</button></div></div>`).join('')
+      : '<p class="hint" style="color:var(--text)">Nenhuma medição fora do critério neste equipamento. Pendência só sai quando o desvio passa de 10%.</p>'}
+    <p class="hint" id="pd-msg" aria-live="polite"></p>`);
+  const msg = m => { $('#pd-msg', s).textContent = m; };
+  const setImg = async blob => { try { ph = await pendSaveImage(pid, blob); $('#pd-img', s).innerHTML = imgBox(); msg('Imagem salva como croqui do equipamento.'); } catch (e) { msg('Não consegui usar essa imagem.'); } };
+  const onPaste = e => { if (!document.body.contains(s)) { document.removeEventListener('paste', onPaste); return; }
+    const f = [...(e.clipboardData?.items || [])].find(x => x.type.startsWith('image/'))?.getAsFile(); if (f) { e.preventDefault(); setImg(f); } };
+  document.addEventListener('paste', onPaste);
+  const imgPng = async () => { if (!ph) throw new Error('Coloque o croqui primeiro.'); return pendBlob(phSrc(ph)); };
+  s.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c, k = b.dataset.k, txt = () => $('#pd-t' + k, s).value;
+    if (c === 'paste') { try { const its = await navigator.clipboard.read(); for (const ci of its) { const t = ci.types.find(x => x.startsWith('image/')); if (t) { await setImg(await ci.getType(t)); return; } } msg('Não há imagem copiada. Recorte a região no PDF (Win+Shift+S) e tente de novo, ou aperte Ctrl+V aqui.'); }
+      catch (e) { msg('O navegador não deixou ler a área de transferência. Aperte Ctrl+V com esta janela aberta.'); } return; }
+    if (c === 'file') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => inp.files?.[0] && setImg(inp.files[0]); inp.click(); return; }
+    if (c === 'croqui') { document.removeEventListener('paste', onPaste); closeSheet(); croquiPick({pid}); return; }
+    if (c === 'ctxt') { try { await navigator.clipboard.writeText(txt()); msg('Texto copiado. Cole no WhatsApp.'); } catch (e) { msg('Não consegui copiar o texto.'); } return; }
+    if (c === 'cimg') { try { const png = await imgPng(); await navigator.clipboard.write([new ClipboardItem({'image/png': png})]); msg('Imagem copiada. Cole no WhatsApp e depois cole o texto na legenda.'); } catch (e) { msg(e.message || 'Não consegui copiar a imagem.'); } return; }
+    if (c === 'share') { const text = txt();
+      try { let files = []; if (ph) { const png = await imgPng(); files = [new File([png], `pendencia-${p.name}.png`, {type:'image/png'})]; }
+        if (navigator.canShare && navigator.share && (!files.length || navigator.canShare({files}))) { await navigator.share(files.length ? {files, text} : {text}); msg('Enviado para o compartilhamento.'); return; }
+      } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(text); } catch (e) {}
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      msg(ph ? 'Este navegador não envia imagem direto. O texto foi copiado e o WhatsApp abriu; use "Copiar imagem" para colar o croqui.' : 'Texto enviado ao WhatsApp.'); }
   });
 }
 const lqT = {};
@@ -4486,6 +4570,7 @@ document.addEventListener('click', async e => {
       openPlantMap(it.projectId, {placePend: it.id}); break; }
     case 'clone-meas': await cloneMeas(b.dataset.key); break;
     case 'meas-menu': measSheet(b.dataset.key); break;
+    case 'gpend': await pendSheet2(id); break;
     case 'mdel': { const it = await get('items', id); if (!it) break; const f = it.fields || {}, v = vazParse(it.step);
       const nm = [f.tag, v ? VZT[v.t] + ' ' + v.n : it.title].filter(Boolean).join(' · ');
       confirmSheet('Excluir medição?', `${nm}${f.v ? ' (medido ' + f.v + ' m³/h)' : ''}${(it.photoIds || []).length ? ' e ' + it.photoIds.length + ' foto(s)' : ''} serão apagados.`, 'Excluir', async () => {

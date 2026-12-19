@@ -1,1 +1,1 @@
-{"version":32,"date":"18/12/2026","notes":"Botão de excluir em cada medição (Resumo e Lançar medições) e botão Remover duplicadas, que apaga linhas repetidas sem medição e sem foto."}
+{"version":33,"date":"19/12/2026","notes":"Gerar pendência: monta o texto no formato do grupo (Data, Local, Equipamento, Apontamento, Criticidade) com o croqui do equipamento, para enviar ou copiar no WhatsApp. Regra: abaixo de −20% = Média; −10% a −20% ou acima de +10% = Ajuste fino."}
