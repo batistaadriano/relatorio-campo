@@ -708,6 +708,18 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .pdcard-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .pdtxt{font-size:14px;line-height:1.45;min-height:200px;margin-bottom:10px;font-family:inherit}
 .sheet:has(.pdcard){max-width:760px}
+
+/* v34: recorte */
+.crop-stage{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:8px;background:#0B0D10}
+.crop-wrap{position:relative;cursor:crosshair;touch-action:none;user-select:none}
+.crop-wrap canvas{display:block;background:#fff}
+.crop-sel{position:absolute;border:2px solid #E4F33A;box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none;border-radius:4px}
+.crop-z{font:600 13px ui-monospace,monospace;color:#cfd3dc;min-width:48px;text-align:center}
+.crop-hint{margin:0;font-size:12.5px;color:#9aa1b2}
+.crop .sk-save:disabled{opacity:.4}
+.pdimg{cursor:zoom-in}
+.sk.crop{z-index:45}
+.sheet:has(.pdcard) .row .btn{white-space:nowrap;flex:1 1 auto}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -796,7 +808,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 33, APP_DATE = '19/12/2026';
+const APP_VERSION = 35, APP_DATE = '19/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -1359,7 +1371,7 @@ function newReportSheet(fid){
 }
 
 /* ---------- croqui: riscar sobre a foto ---------- */
-async function openSketch(phId){
+async function openSketch(phId, after){
   const ph = await get('photos', phId);
   const base = ph && (ph.orig || ph.src);
   if (!base) { toast('Esta foto não pode ser editada. Tire de novo.'); return; }
@@ -1403,7 +1415,7 @@ async function openSketch(phId){
   cv.addEventListener('pointermove', e => { if (!st.cur) return; const p = pos(e); if (st.cur.tool === 'pen') st.cur.pts.push(p); else st.cur.pts[1] = p; draw(ctx, cv.width / W); });
   const end = () => { if (st.cur) { st.shapes.push(st.cur); st.cur = null; draw(ctx, cv.width / W); } };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  const close = () => { window.removeEventListener('resize', fit); ov.remove(); };
+  const close = () => { window.removeEventListener('resize', fit); ov.remove(); if (after) setTimeout(after, 60); };
   ov.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.tool) { st.tool = t.dataset.tool; ov.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', x === t)); }
@@ -2193,9 +2205,15 @@ async function croquiPick(target){ // target: {pid} novo item croqui | {itemId} 
     const pl = await get('photos', el.dataset.pl); let it;
     if (target.itemId) it = await get('items', target.itemId);
     else { it = await createItem(pid, {title: 'Croqui', desc: ''}); it.kind = 'croqui'; it.order = 900; }
-    const ph = {id: uid(), itemId: it.id, projectId: pid, src: pl.src, tsrc: pl.tsrc, srcV: uid(), w: pl.w, h: pl.h, takenAt: Date.now(), note: 'Croqui · ' + (pl.note || '')};
+    closeSheet();
+    toast('Procurando o equipamento na planta…', 1800); const fo = await plantFocus(pl, p);
+    const cr = await cropImage(phSrc(pl), 'Recortar a região do equipamento (ou Cancelar para usar a planta inteira)', fo?.box);
+    let src = pl.src, tsrc = pl.tsrc, w = pl.w, h = pl.h;
+    if (cr) { const bmp = await createImageBitmap(cr.blob), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
+      src = cv.toDataURL('image/jpeg', .9); w = bmp.width; h = bmp.height; const t = document.createElement('canvas'), ts = 240 / Math.max(w, h); t.width = Math.round(w * ts); t.height = Math.round(h * ts); t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height); tsrc = t.toDataURL('image/jpeg', .8); }
+    const ph = {id: uid(), itemId: it.id, projectId: pid, src, tsrc, srcV: uid(), w, h, takenAt: Date.now(), note: 'Croqui · ' + (pl.note || '')};
     await put('photos', ph); it.photoIds = [...(it.photoIds || []), ph.id]; await put('items', it);
-    closeSheet(); await render(); openSketch(ph.id); });
+    await render(); openSketch(ph.id); });
 }
 
 /* ---------- mapa interativo na planta ---------- */
@@ -3877,6 +3895,91 @@ async function lqAmbSheet(pid){
     closeSheet(); toast(`${L.length} ${L.length === 1 ? 'ambiente criado' : 'ambientes criados'}.`); view.focus = first?.id; render();
   });
 }
+/* v35: achar o equipamento na planta (pinos/áreas marcados ou leitura da tag pelo Gemini) */
+function plantFocusPts(pl, pid){
+  const pts = [];
+  for (const pn of pl?.pins || []) if (pn.pid === pid && isFinite(pn.x) && isFinite(pn.y)) pts.push([pn.x, pn.y]);
+  for (const ar of pl?.areas || []) if (ar.pid === pid) { (ar.seeds || []).forEach(q => pts.push(q)); (ar.polys || []).flat(2).forEach(q => { if (Array.isArray(q) && q.length === 2) pts.push(q); else if (q && isFinite(q.x)) pts.push([q.x, q.y]); }); }
+  return pts.filter(q => q[0] >= 0 && q[0] <= 1 && q[1] >= 0 && q[1] <= 1);
+}
+function boxAround(pts, pad = .05, min = .14){
+  let x0 = Math.min(...pts.map(q => q[0])), x1 = Math.max(...pts.map(q => q[0])), y0 = Math.min(...pts.map(q => q[1])), y1 = Math.max(...pts.map(q => q[1]));
+  x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  if (x1 - x0 < min) { const c = (x0 + x1) / 2; x0 = c - min / 2; x1 = c + min / 2; }
+  if (y1 - y0 < min) { const c = (y0 + y1) / 2; y0 = c - min / 2; y1 = c + min / 2; }
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(1, x1); y1 = Math.min(1, y1);
+  return {x: x0, y: y0, w: x1 - x0, h: y1 - y0};
+}
+async function gemLocate(src, tag){
+  if (!getGeminiConfig() || !tag) return null;
+  const txt = await gemCall([await gemImagePartMax(src, 3072), {text: `Esta é uma planta de ar-condicionado (HVAC). Encontre onde está escrita a etiqueta do equipamento "${tag}" (pode aparecer como texto pequeno ao lado do desenho do equipamento). Responda só em JSON: {"achou": true ou false, "box": [ymin, xmin, ymax, xmax]} com coordenadas de 0 a 1000 em relação à imagem inteira.`}], undefined, true);
+  let o; try { o = JSON.parse(txt.replace(/^```(json)?|```$/g, '')); } catch (e) { return null; }
+  if (!o?.achou || !Array.isArray(o.box) || o.box.length !== 4) return null;
+  const [y0, x0, y1, x1] = o.box.map(Number); if ([y0, x0, y1, x1].some(v => !isFinite(v))) return null;
+  return boxAround([[x0 / 1000, y0 / 1000], [x1 / 1000, y1 / 1000]], .06, .16);
+}
+async function gemImagePartMax(src, max){
+  const blob = src instanceof Blob ? src : await (await fetch(src)).blob(), bmp = await createImageBitmap(blob), sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  return {inline_data:{mime_type:'image/jpeg', data: cv.toDataURL('image/jpeg', .85).split(',')[1]}};
+}
+async function plantFocus(pl, p){
+  const pts = plantFocusPts(pl, p.id); if (pts.length) return {box: boxAround(pts), how: 'pinos'};
+  try { const b = await gemLocate(phSrc(pl), p.name); if (b) return {box: b, how: 'gemini'}; } catch (e) {}
+  return null;
+}
+async function equipPlant(p){
+  const ps = await plantsUp(pid0(p)); if (!ps.length) return null;
+  return ps.find(x => plantFocusPts(x, p.id).length) || ps.find(x => x.projectId === 'folder:' + pid0(p)) || ps[0];
+}
+/* ---------- v34: recortar a região do equipamento na planta ---------- */
+async function cropImage(src, title, focus){
+  let bmp; try { const bl = src instanceof Blob ? src : await (await fetch(src)).blob(); bmp = await createImageBitmap(bl); }
+  catch (e) { bmp = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src; }).catch(() => null); }
+  if (!bmp) { toast('Não consegui abrir esta imagem para recortar.'); return null; }
+  const W = bmp.width, H = bmp.height;
+  return new Promise(resolve => {
+    const ov = document.createElement('div'); ov.className = 'sk crop';
+    ov.innerHTML = `<div class="sk-top"><button data-k="cancel">Cancelar</button><b>${esc(title || 'Recortar')}</b><button data-k="ok" class="sk-save" disabled>Usar recorte</button></div>
+      <div class="crop-stage"><div class="crop-wrap"><canvas></canvas><div class="crop-sel" hidden></div></div></div>
+      <div class="sk-tools"><div class="sk-row"><button data-k="zout" aria-label="Diminuir zoom">−</button><span class="crop-z">100%</span><button data-k="zin" aria-label="Aumentar zoom">+</button>
+        <button data-m="sel" aria-pressed="true">▭ Recortar</button><button data-m="pan" aria-pressed="false">✋ Mover</button><button data-k="draw" disabled>✎ Usar e circular</button></div>
+        <p class="crop-hint">${focus ? 'Já abri em cima do equipamento. Ajuste o retângulo se quiser (arraste um novo) e toque em Usar recorte.' : 'Dê zoom até achar o equipamento e arraste um retângulo em volta dele. No celular, use “Mover” para arrastar a planta.'}</p></div>`;
+    document.body.appendChild(ov);
+    const stage = $('.crop-stage', ov), wrap = $('.crop-wrap', ov), cv = $('canvas', ov), sel = $('.crop-sel', ov);
+    let z = 1, fitW = 1, mode = 'sel', r = focus ? {x: focus.x * W, y: focus.y * H, w: focus.w * W, h: focus.h * H} : null, drag = null;
+    const paint = () => { const w = Math.round(fitW * z), h = Math.round(w * H / W); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(bmp, 0, 0, w, h); wrap.style.width = w + 'px'; wrap.style.height = h + 'px'; $('.crop-z', ov).textContent = Math.round(z * 100) + '%'; showSel(); };
+    const showSel = () => { if (!r) { sel.hidden = true; return; } const k = cv.width / W; sel.hidden = false; Object.assign(sel.style, {left: r.x * k + 'px', top: r.y * k + 'px', width: r.w * k + 'px', height: r.h * k + 'px'}); };
+    let first = true;
+    const fit = () => { fitW = Math.min(stage.clientWidth - 16, (stage.clientHeight - 16) * W / H); paint();
+      if (first && r) { first = false; const k0 = cv.width / W; z = Math.max(1, Math.min(12, Math.min((stage.clientWidth * .8) / (r.w * k0), (stage.clientHeight * .8) / (r.h * k0)))); paint();
+        const k = cv.width / W; stage.scrollLeft = (r.x + r.w / 2) * k - stage.clientWidth / 2; stage.scrollTop = (r.y + r.h / 2) * k - stage.clientHeight / 2;
+        ov.querySelector('[data-k="ok"]').disabled = ov.querySelector('[data-k="draw"]').disabled = false; } };
+    const zoom = (f, cx, cy) => { const ox = (stage.scrollLeft + (cx ?? stage.clientWidth / 2)) / cv.width, oy = (stage.scrollTop + (cy ?? stage.clientHeight / 2)) / cv.height;
+      z = Math.max(1, Math.min(12, z * f)); paint(); stage.scrollLeft = ox * cv.width - (cx ?? stage.clientWidth / 2); stage.scrollTop = oy * cv.height - (cy ?? stage.clientHeight / 2); };
+    const pt = e => { const b = cv.getBoundingClientRect(), k = W / cv.width; return {x: Math.max(0, Math.min(W, (e.clientX - b.left) * k)), y: Math.max(0, Math.min(H, (e.clientY - b.top) * k))}; };
+    stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && mode !== 'pan') { if (Math.abs(e.deltaY) < 1) return; } e.preventDefault(); const b = stage.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - b.left, e.clientY - b.top); }, {passive: false});
+    wrap.addEventListener('pointerdown', e => { wrap.setPointerCapture(e.pointerId);
+      if (mode === 'pan') { drag = {pan: true, x: e.clientX, y: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop}; return; }
+      const p = pt(e); drag = {p}; r = {x: p.x, y: p.y, w: 0, h: 0}; showSel(); });
+    wrap.addEventListener('pointermove', e => { if (!drag) return;
+      if (drag.pan) { stage.scrollLeft = drag.sl - (e.clientX - drag.x); stage.scrollTop = drag.st - (e.clientY - drag.y); return; }
+      const p = pt(e); r = {x: Math.min(p.x, drag.p.x), y: Math.min(p.y, drag.p.y), w: Math.abs(p.x - drag.p.x), h: Math.abs(p.y - drag.p.y)}; showSel(); });
+    const up = () => { if (!drag) return; const was = !drag.pan; drag = null; if (was && r && (r.w < 8 || r.h < 8)) { r = null; showSel(); }
+      ov.querySelector('[data-k="ok"]').disabled = ov.querySelector('[data-k="draw"]').disabled = !r; };
+    wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+    const done = async circle => { let blob = null;
+      if (r) { const sc = Math.min(1, 2400 / Math.max(r.w, r.h)), out = document.createElement('canvas'); out.width = Math.round(r.w * sc); out.height = Math.round(r.h * sc);
+        out.getContext('2d').drawImage(bmp, r.x, r.y, r.w, r.h, 0, 0, out.width, out.height); blob = await new Promise(res => out.toBlob(res, 'image/jpeg', .92)); }
+      window.removeEventListener('resize', fit); ov.remove(); resolve(blob ? {blob, circle} : null); };
+    ov.addEventListener('click', e => { const t = e.target.closest('button'); if (!t || t.disabled) return;
+      if (t.dataset.m) { mode = t.dataset.m; ov.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === t)); wrap.style.cursor = mode === 'pan' ? 'grab' : 'crosshair'; wrap.style.touchAction = mode === 'pan' ? 'none' : 'none'; return; }
+      if (t.dataset.k === 'zin') zoom(1.5); if (t.dataset.k === 'zout') zoom(1 / 1.5);
+      if (t.dataset.k === 'cancel') done(false).then(() => {}), r = null;
+      if (t.dataset.k === 'ok') done(false); if (t.dataset.k === 'draw') done(true); });
+    window.addEventListener('resize', fit); requestAnimationFrame(fit);
+  });
+}
 /* ---------- v33: pendência pronta para o WhatsApp (croqui + texto) ---------- */
 const PEND_FINE = 10, PEND_MID = 20; // até ±10% OK · −10 a −20% e acima de +10% = Ajuste fino · abaixo de −20% = Média
 function pendClass(d){ if (d === null) return null; if (d < -PEND_MID) return 'media'; if (Math.abs(d) > PEND_FINE) return 'fino'; return null; }
@@ -3921,10 +4024,10 @@ async function pendSheet2(pid){
   const {p, groups} = await pendGroups(pid), pav = (await get('folders', pid0(p)))?.name || '';
   const date = new Date().toLocaleDateString('pt-BR'); let ph = await pendCroqui(pid);
   const texts = groups.map(g => pendText(p, pav, g, date));
-  const imgBox = () => ph ? `<img src="${phSrc(ph)}" alt="Croqui de ${esc(p.name)}" class="pdimg">` : `<div class="pdnoimg">Sem croqui neste equipamento. Cole um print (Ctrl+V), escolha uma imagem ou faça o croqui na planta.</div>`;
+  const imgBox = () => ph ? `<img src="${phSrc(ph)}" alt="Croqui de ${esc(p.name)}" class="pdimg" data-c="crop" title="Toque para recortar">` : `<div class="pdnoimg">Sem croqui neste equipamento. Cole um print (Ctrl+V), escolha uma imagem ou faça o croqui na planta.</div>`;
   const s = openSheet(`<h2>Pendência para o WhatsApp</h2><p class="hint" style="margin:-6px 0 12px">${esc(p.name)} · Ajuste fino: −10% a −20% ou acima de +10%. Média: abaixo de −20%.</p>
     <div id="pd-img">${imgBox()}</div>
-    <div class="row" style="margin:8px 0 14px"><button class="btn ghost" data-c="paste">${I.clip}Colar print</button><button class="btn ghost" data-c="file">${I.img}Escolher imagem</button><button class="btn ghost" data-c="croqui">${I.edit}Croqui na planta</button></div>
+    <div class="row" style="margin:8px 0 14px"><button class="btn ghost" data-c="paste">${I.clip}Colar print</button><button class="btn ghost" data-c="file">${I.img}Escolher imagem</button><button class="btn ghost" data-c="croqui">${I.edit}Croqui na planta</button><button class="btn ghost" data-c="crop">✂ Recortar</button><button class="btn ghost" data-c="mark">${I.edit}Circular</button></div>
     ${groups.length ? groups.map((g, k) => `<div class="pdcard"><div class="pdcard-h"><b>${esc(g.amb)}</b><span class="ppill ${g.rows.some(r => r.c === 'media') ? 'pp-Alta' : 'pp-Normal'}">${g.rows.some(r => r.c === 'media') ? 'Média' : 'Ajuste fino'}</span></div>
       <textarea class="inp pdtxt" id="pd-t${k}" rows="9">${esc(texts[k])}</textarea>
       <div class="row"><button class="btn primary" data-c="share" data-k="${k}">${I.upload}Enviar no WhatsApp</button><button class="btn ghost" data-c="cimg" data-k="${k}">${I.img}Copiar imagem</button><button class="btn ghost" data-c="ctxt" data-k="${k}">${I.text}Copiar texto</button></div></div>`).join('')
@@ -3942,6 +4045,15 @@ async function pendSheet2(pid){
       catch (e) { msg('O navegador não deixou ler a área de transferência. Aperte Ctrl+V com esta janela aberta.'); } return; }
     if (c === 'file') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => inp.files?.[0] && setImg(inp.files[0]); inp.click(); return; }
     if (c === 'croqui') { document.removeEventListener('paste', onPaste); closeSheet(); croquiPick({pid}); return; }
+    if (c === 'crop' || c === 'mark') { if (!ph) { msg('Coloque uma imagem primeiro: cole um print, escolha uma imagem ou use a planta.'); return; }
+      if (c === 'mark') { document.removeEventListener('paste', onPaste); closeSheet(); openSketch(ph.id, () => pendSheet2(pid)); return; }
+      msg('Procurando o equipamento na planta…'); const pl = await equipPlant(p); let srcPh = ph, fo = null;
+      if (pl) { fo = await plantFocus(pl, p); if (fo) srcPh = pl; }
+      msg(fo ? (fo.how === 'pinos' ? 'Achei pelos pontos marcados na planta.' : 'Achei a tag na planta pela leitura automática. Confira.') : (pl ? 'Não achei o equipamento sozinho. Marque os pontos dele na planta ou recorte na mão.' : ''));
+      const res = await cropImage(phSrc(srcPh), 'Recortar o equipamento', fo?.box); if (!res) return;
+      try { ph = await pendSaveImage(pid, res.blob); } catch (e) { msg('Não consegui salvar o recorte.'); return; }
+      if (res.circle) { document.removeEventListener('paste', onPaste); closeSheet(); openSketch(ph.id, () => pendSheet2(pid)); return; }
+      $('#pd-img', s).innerHTML = imgBox(); msg('Recorte salvo como croqui do equipamento. Toque em Circular para marcar as grelhas.'); return; }
     if (c === 'ctxt') { try { await navigator.clipboard.writeText(txt()); msg('Texto copiado. Cole no WhatsApp.'); } catch (e) { msg('Não consegui copiar o texto.'); } return; }
     if (c === 'cimg') { try { const png = await imgPng(); await navigator.clipboard.write([new ClipboardItem({'image/png': png})]); msg('Imagem copiada. Cole no WhatsApp e depois cole o texto na legenda.'); } catch (e) { msg(e.message || 'Não consegui copiar a imagem.'); } return; }
     if (c === 'share') { const text = txt();

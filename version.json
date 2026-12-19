@@ -1,1 +1,1 @@
-{"version":33,"date":"19/12/2026","notes":"Gerar pendência: monta o texto no formato do grupo (Data, Local, Equipamento, Apontamento, Criticidade) com o croqui do equipamento, para enviar ou copiar no WhatsApp. Regra: abaixo de −20% = Média; −10% a −20% ou acima de +10% = Ajuste fino."}
+{"version":35,"date":"19/12/2026","notes":"Croqui da pendência: botão Recortar, que já abre em cima do equipamento (pelos pontos marcados na planta ou lendo a tag com o Gemini), e botão Circular para marcar grelhas e difusores."}
