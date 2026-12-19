@@ -829,7 +829,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 37, APP_DATE = '19/12/2026';
+const APP_VERSION = 38, APP_DATE = '19/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -1448,7 +1448,7 @@ async function openSketch(phId, after){
       if (!st.shapes.length) { close(); return; }
       const out = document.createElement('canvas'); out.width = W; out.height = H; draw(out.getContext('2d'), 1);
       if (!ph.orig) ph.orig = base;
-      ph.src = out.toDataURL('image/jpeg', .8); ph.tsrc = await thumbOf(out); ph.srcV = uid(); await put('photos', ph);
+      ph.src = out.toDataURL('image/jpeg', .92); ph.tsrc = await thumbOf(out); ph.srcV = uid(); await put('photos', ph);
       close(); toast('Croqui salvo.'); render();
     }
   });
@@ -2196,12 +2196,13 @@ async function plantFromFile(file, fid){
   if (/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)) {
     const lib = await loadPdfJs(); const pdf = await lib.getDocument({data: await file.arrayBuffer()}).promise;
     let n = 1; if (pdf.numPages > 1) { const v = await new Promise(r => promptSheet('Página da planta', `O PDF tem ${pdf.numPages} páginas. Qual usar?`, '1', 'Usar', r)); n = Math.min(pdf.numPages, Math.max(1, parseInt(v) || 1)); }
-    const pg = await pdf.getPage(n), vp0 = pg.getViewport({scale: 1}), sc = Math.min(4, 2200 / Math.max(vp0.width, vp0.height)), vp = pg.getViewport({scale: sc});
+    const pg = await pdf.getPage(n), vp0 = pg.getViewport({scale: 1}), sc = Math.min(8, 5000 / Math.max(vp0.width, vp0.height)), vp = pg.getViewport({scale: sc}); var pdfKeep = {blob: new Blob([await file.arrayBuffer()], {type: 'application/pdf'}), page: n};
     const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    await pg.render({canvasContext: x, viewport: vp}).promise; d = c.toDataURL('image/jpeg', .82); w = c.width; h = c.height;
+    await pg.render({canvasContext: x, viewport: vp}).promise; d = c.toDataURL('image/jpeg', .86); w = c.width; h = c.height;
   } else { const {make} = await processImage(file); const r = await make(2200, .82); d = r.d; w = r.w; h = r.h; }
   const t = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = d; });
-  await put('photos', {id: uid(), itemId:'plant', projectId:'folder:' + fid, src: d, tsrc: await thumbOf(t), srcV: uid(), w, h, takenAt: Date.now(), note: file.name.replace(/\.[^.]+$/, '')});
+  const plId = uid(); if (typeof pdfKeep !== 'undefined' && pdfKeep) { try { await rawPut('settings', {key: 'pdf_' + plId, value: pdfKeep}); } catch (e) {} }
+  await put('photos', {id: plId, itemId:'plant', projectId:'folder:' + fid, src: d, tsrc: await thumbOf(t), srcV: uid(), w, h, takenAt: Date.now(), note: file.name.replace(/\.[^.]+$/, '')});
   hideToast(); toast('Planta adicionada.');
 }
 async function plantsUp(fid){ const folders = await getAll('folders'); const ids = fid ? pathTo(fid, folders).map(f => f.id) : [];
@@ -2213,7 +2214,7 @@ async function plantsSheet(fid){
     <div class="gph">${ps.map(p => `<div class="gphi"><img src="${phSrc(p, true)}" alt=""><span>${esc(p.note || '')}</span><button class="text-btn" data-rm="${p.id}">${I.trash}</button></div>`).join('') || '<p class="hint">Nenhuma planta ainda.</p>'}</div>
     <button class="btn primary block" data-c="add">${I.upload}Adicionar planta (PDF ou imagem)</button>`);
   s.addEventListener('click', async ev => {
-    const rm = ev.target.closest('[data-rm]'); if (rm) { await delMany({photos:[rm.dataset.rm]}); closeSheet(); plantsSheet(fid); return; }
+    const rm = ev.target.closest('[data-rm]'); if (rm) { await delMany({photos:[rm.dataset.rm]}); rawDelMany({settings:['pdf_' + rm.dataset.rm]}).catch(() => {}); closeSheet(); plantsSheet(fid); return; }
     if (ev.target.closest('[data-c="add"]')) { plantFolder = fid; const i = $('#in-plant'); i.value = ''; i.click(); }
   });
 }
@@ -2230,8 +2231,8 @@ async function croquiPick(target){ // target: {pid} novo item croqui | {itemId} 
     toast('Procurando o equipamento na planta…', 1800); const fo = await plantFocus(pl, p);
     const cr = await cropImage(phSrc(pl), 'Recortar a região do equipamento (ou Cancelar para usar a planta inteira)', fo?.box);
     let src = pl.src, tsrc = pl.tsrc, w = pl.w, h = pl.h;
-    if (cr) { const bmp = await createImageBitmap(cr.blob), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
-      src = cv.toDataURL('image/jpeg', .9); w = bmp.width; h = bmp.height; const t = document.createElement('canvas'), ts = 240 / Math.max(w, h); t.width = Math.round(w * ts); t.height = Math.round(h * ts); t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height); tsrc = t.toDataURL('image/jpeg', .8); }
+    if (cr) { const hi = await hiresCrop(pl, cr.rect); const bmp = await createImageBitmap(hi || cr.blob), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
+      src = cv.toDataURL('image/jpeg', .92); w = bmp.width; h = bmp.height; const t = document.createElement('canvas'), ts = 240 / Math.max(w, h); t.width = Math.round(w * ts); t.height = Math.round(h * ts); t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height); tsrc = t.toDataURL('image/jpeg', .8); }
     const ph = {id: uid(), itemId: it.id, projectId: pid, src, tsrc, srcV: uid(), w, h, takenAt: Date.now(), note: 'Croqui · ' + (pl.note || '')};
     await put('photos', ph); it.photoIds = [...(it.photoIds || []), ph.id]; await put('items', it);
     await render(); openSketch(ph.id); });
@@ -3955,6 +3956,16 @@ async function equipPlant(p){
   const ps = await plantsUp(pid0(p)); if (!ps.length) return null;
   return ps.find(x => plantFocusPts(x, p.id).length) || ps.find(x => x.projectId === 'folder:' + pid0(p)) || ps[0];
 }
+
+async function hiresCrop(pl, rect, target = 2800){
+  try { const rec = await getSetting('pdf_' + pl.id); if (!rec?.blob) return null;
+    const lib = await loadPdfJs(), pdf = await lib.getDocument({data: await rec.blob.arrayBuffer()}).promise, pg = await pdf.getPage(rec.page || 1), vp0 = pg.getViewport({scale: 1});
+    const S = Math.min(24, target / Math.max(rect.w * vp0.width, rect.h * vp0.height)), vp = pg.getViewport({scale: S, offsetX: -rect.x * vp0.width * S, offsetY: -rect.y * vp0.height * S});
+    const c = document.createElement('canvas'); c.width = Math.round(rect.w * vp0.width * S); c.height = Math.round(rect.h * vp0.height * S);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({canvasContext: x, viewport: vp}).promise;
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', .93));
+  } catch (e) { return null; }
+}
 /* ---------- v34: recortar a região do equipamento na planta ---------- */
 async function cropImage(src, title, focus){
   let bmp; try { const bl = src instanceof Blob ? src : await (await fetch(src)).blob(); bmp = await createImageBitmap(bl); }
@@ -3994,7 +4005,7 @@ async function cropImage(src, title, focus){
     const done = async circle => { let blob = null;
       if (r) { const sc = Math.min(1, 2400 / Math.max(r.w, r.h)), out = document.createElement('canvas'); out.width = Math.round(r.w * sc); out.height = Math.round(r.h * sc);
         out.getContext('2d').drawImage(bmp, r.x, r.y, r.w, r.h, 0, 0, out.width, out.height); blob = await new Promise(res => out.toBlob(res, 'image/jpeg', .92)); }
-      window.removeEventListener('resize', fit); ov.remove(); resolve(blob ? {blob, circle} : null); };
+      window.removeEventListener('resize', fit); ov.remove(); resolve(blob ? {blob, circle, rect: {x: r.x / W, y: r.y / H, w: r.w / W, h: r.h / H}} : null); };
     ov.addEventListener('click', e => { const t = e.target.closest('button'); if (!t || t.disabled) return;
       if (t.dataset.m) { mode = t.dataset.m; ov.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === t)); wrap.style.cursor = mode === 'pan' ? 'grab' : 'crosshair'; wrap.style.touchAction = mode === 'pan' ? 'none' : 'none'; return; }
       if (t.dataset.k === 'zin') zoom(1.5); if (t.dataset.k === 'zout') zoom(1 / 1.5);
@@ -4029,15 +4040,15 @@ async function pendCroqui(pid){
 }
 async function pendBlob(src){ // devolve PNG (para copiar) a partir da imagem do croqui
   const b0 = src instanceof Blob ? src : await (await fetch(src)).blob();
-  const bmp = await createImageBitmap(b0), sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const bmp = await createImageBitmap(b0), sc = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
   const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
   cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
   return await new Promise(r => cv.toBlob(r, 'image/png'));
 }
 async function pendSaveImage(pid, blob){
-  const bmp = await createImageBitmap(blob), sc = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+  const bmp = await createImageBitmap(blob), sc = Math.min(1, 2800 / Math.max(bmp.width, bmp.height));
   const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-  const src = cv.toDataURL('image/jpeg', 0.88), t = document.createElement('canvas'), ts = 240 / Math.max(cv.width, cv.height);
+  const src = cv.toDataURL('image/jpeg', 0.92), t = document.createElement('canvas'), ts = 240 / Math.max(cv.width, cv.height);
   t.width = Math.round(cv.width * ts); t.height = Math.round(cv.height * ts); t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
   const it = await createItem(pid, {title: 'Croqui', desc: ''}); it.kind = 'croqui'; it.order = 900;
   const ph = {id: uid(), itemId: it.id, projectId: pid, src, tsrc: t.toDataURL('image/jpeg', 0.8), srcV: uid(), w: cv.width, h: cv.height, takenAt: Date.now(), note: 'Croqui · print colado'};
@@ -4080,7 +4091,8 @@ async function pendSheet2(pid, onlyG){
       if (pl) { fo = await plantFocus(pl, p); if (fo) srcPh = pl; }
       msg(fo ? (fo.how === 'pinos' ? 'Achei pelos pontos marcados na planta.' : 'Achei a tag na planta pela leitura automática. Confira.') : (pl ? 'Não achei o equipamento sozinho. Marque os pontos dele na planta ou recorte na mão.' : ''));
       const res = await cropImage(phSrc(srcPh), 'Recortar o equipamento', fo?.box); if (!res) return;
-      try { ph = await pendSaveImage(pid, res.blob); } catch (e) { msg('Não consegui salvar o recorte.'); return; }
+      const hi = srcPh === pl && pl ? await hiresCrop(pl, res.rect) : null;
+      try { ph = await pendSaveImage(pid, hi || res.blob); } catch (e) { msg('Não consegui salvar o recorte.'); return; }
       if (res.circle) { document.removeEventListener('paste', onPaste); closeSheet(); openSketch(ph.id, () => pendSheet2(pid)); return; }
       $('#pd-img', s).innerHTML = imgBox(); warm(); msg('Recorte salvo como croqui do equipamento. Toque em Circular para marcar as grelhas.'); return; }
     if (c === 'edit') { const bb = b.closest('.pdcard').querySelector('.wabub'); bb.classList.toggle('edit'); b.lastChild.textContent = bb.classList.contains('edit') ? 'Ver prévia' : 'Editar texto'; syncBub(); return; }
