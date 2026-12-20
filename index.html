@@ -741,6 +741,11 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .pdcard .row .btn.primary{background:#25D366!important;color:#0b1a12!important;box-shadow:none}
 .sheet:has(.pdcard) #pd-img:has(img){display:none}
 .wabub-img img{cursor:zoom-in}
+
+/* v39: passos do envio no PC */
+.pcflow{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(37,211,102,.10);border:1px solid rgba(37,211,102,.35);font-size:14px}
+.pcflow ol{margin:8px 0 10px;padding-left:20px;line-height:1.5}.pcflow li{margin-bottom:6px}
+.pcflow kbd{font:600 12px ui-monospace,monospace;padding:1px 6px;border-radius:6px;background:var(--surface2);border:1px solid var(--line)}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -829,7 +834,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 38, APP_DATE = '19/12/2026';
+const APP_VERSION = 39, APP_DATE = '20/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -2228,6 +2233,7 @@ async function croquiPick(target){ // target: {pid} novo item croqui | {itemId} 
     if (target.itemId) it = await get('items', target.itemId);
     else { it = await createItem(pid, {title: 'Croqui', desc: ''}); it.kind = 'croqui'; it.order = 900; }
     closeSheet();
+    if (!(await plantHasPdf(pl))) await plantPdfAsk(pl);
     toast('Procurando o equipamento na planta…', 1800); const fo = await plantFocus(pl, p);
     const cr = await cropImage(phSrc(pl), 'Recortar a região do equipamento (ou Cancelar para usar a planta inteira)', fo?.box);
     let src = pl.src, tsrc = pl.tsrc, w = pl.w, h = pl.h;
@@ -3966,6 +3972,30 @@ async function hiresCrop(pl, rect, target = 2800){
     return await new Promise(r => c.toBlob(r, 'image/jpeg', .93));
   } catch (e) { return null; }
 }
+
+/* v39: anexar o PDF original a uma planta já importada (mantém pinos e áreas) */
+async function plantHasPdf(pl){ try { return !!(await getSetting('pdf_' + pl.id))?.blob; } catch (e) { return false; } }
+function plantPdfAsk(pl){
+  return new Promise(resolve => {
+    const s = openSheet(`<h2>Planta em baixa resolução</h2><p class="hint" style="margin:-6px 0 14px">“${esc(pl.note || 'Planta')}” foi importada no formato antigo, por isso o recorte sai borrado. Anexe o PDF original desta planta e o recorte passa a sair nítido. Os pontos e áreas marcados continuam.</p>
+      <button class="btn primary block" data-c="pdf">${I.pdf}Anexar o PDF desta planta</button><button class="btn ghost block" data-c="go" style="margin-top:8px">Continuar assim</button>`);
+    s.addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return;
+      if (b.dataset.c === 'go') { closeSheet(); resolve(false); return; }
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf,.pdf';
+      inp.onchange = async () => { const f = inp.files?.[0]; if (!f) return; b.disabled = true; b.textContent = 'Lendo o PDF…';
+        try { const lib = await loadPdfJs(), buf = await f.arrayBuffer(), pdf = await lib.getDocument({data: buf.slice(0)}).promise;
+          let n = 1; if (pdf.numPages > 1) { const v = prompt(`O PDF tem ${pdf.numPages} páginas. Qual é a desta planta?`, '1'); n = Math.min(pdf.numPages, Math.max(1, parseInt(v) || 1)); }
+          const pg = await pdf.getPage(n), vp0 = pg.getViewport({scale: 1}), r0 = vp0.width / vp0.height, r1 = (pl.w || 1) / (pl.h || 1);
+          if (Math.abs(r0 - r1) / r1 > .04 && !confirm('Este PDF parece ter outro formato que a planta do app. Usar mesmo assim?')) { b.disabled = false; b.textContent = 'Anexar o PDF desta planta'; return; }
+          await rawPut('settings', {key: 'pdf_' + pl.id, value: {blob: new Blob([buf], {type: 'application/pdf'}), page: n}});
+          const sc = Math.min(8, 5000 / Math.max(vp0.width, vp0.height)), vp = pg.getViewport({scale: sc}), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({canvasContext: x, viewport: vp}).promise;
+          const cur = await get('photos', pl.id); if (cur) { cur.src = c.toDataURL('image/jpeg', .86); cur.w = c.width; cur.h = c.height; cur.srcV = uid(); await put('photos', cur); Object.assign(pl, cur); }
+          closeSheet(); toast('PDF anexado. O recorte agora sai em alta.'); resolve(true);
+        } catch (e) { b.disabled = false; b.textContent = 'Anexar o PDF desta planta'; toast('Não consegui ler esse PDF.'); } };
+      inp.click(); });
+  });
+}
 /* ---------- v34: recortar a região do equipamento na planta ---------- */
 async function cropImage(src, title, focus){
   let bmp; try { const bl = src instanceof Blob ? src : await (await fetch(src)).blob(); bmp = await createImageBitmap(bl); }
@@ -4054,7 +4084,7 @@ async function pendSaveImage(pid, blob){
   const ph = {id: uid(), itemId: it.id, projectId: pid, src, tsrc: t.toDataURL('image/jpeg', 0.8), srcV: uid(), w: cv.width, h: cv.height, takenAt: Date.now(), note: 'Croqui · print colado'};
   await put('photos', ph); it.photoIds = [ph.id]; await put('items', it); return ph;
 }
-async function pendSheet2(pid, onlyG){
+async function pendSheet2(pid, onlyG, autoCrop){
   const r0 = await pendGroups(pid), p = r0.p, groups = onlyG ? r0.groups.filter(x => x.g === +onlyG) : r0.groups, pav = (await get('folders', pid0(p)))?.name || '';
   const date = new Date().toLocaleDateString('pt-BR'); let ph = await pendCroqui(pid);
   const texts = groups.map(g => pendText(p, pav, g, date));
@@ -4064,7 +4094,12 @@ async function pendSheet2(pid, onlyG){
     <div class="row" style="margin:8px 0 14px"><button class="btn ghost" data-c="paste">${I.clip}Colar print</button><button class="btn ghost" data-c="file">${I.img}Escolher imagem</button><button class="btn ghost" data-c="croqui">${I.edit}Croqui na planta</button><button class="btn ghost" data-c="crop">✂ Recortar</button><button class="btn ghost" data-c="mark">${I.edit}Circular</button></div>
     ${groups.length ? groups.map((g, k) => `<div class="pdcard"><div class="pdcard-h"><b>${esc(g.amb)}</b><span class="ppill ${g.rows.some(r => r.c === 'media') ? 'pp-Alta' : 'pp-Normal'}">${g.rows.some(r => r.c === 'media') ? 'Média' : 'Ajuste fino'}</span></div>
       <div class="wabub"><div class="wabub-img" data-wimg></div><textarea class="inp pdtxt" id="pd-t${k}" rows="9" aria-label="Texto da pendência">${esc(texts[k])}</textarea><div class="wabub-prev" data-wprev="${k}"></div></div>
-      <div class="row"><button class="btn primary" data-c="share" data-k="${k}">${I.upload}Enviar no WhatsApp</button><button class="btn ghost" data-c="cimg" data-k="${k}">${I.img}Copiar imagem</button><button class="btn ghost" data-c="ctxt" data-k="${k}">${I.text}Copiar texto</button><button class="btn ghost" data-c="edit" data-k="${k}">${I.edit}Editar texto</button></div></div>`).join('')
+      <div class="row"><button class="btn primary" data-c="share" data-k="${k}">${I.upload}Enviar no WhatsApp</button><button class="btn ghost" data-c="cimg" data-k="${k}">${I.img}Copiar imagem</button><button class="btn ghost" data-c="ctxt" data-k="${k}">${I.text}Copiar texto</button><button class="btn ghost" data-c="edit" data-k="${k}">${I.edit}Editar texto</button></div>
+      <div class="pcflow" id="pd-pc${k}" hidden><b>No computador, em 2 passos:</b>
+        <ol><li>No WhatsApp, abra o grupo e aperte <kbd>Ctrl</kbd>+<kbd>V</kbd>. Vai abrir a prévia da imagem com o campo de legenda.</li>
+        <li>Volte aqui, toque em <b>Copiar legenda</b>, clique em “Adicione uma legenda” no WhatsApp e aperte <kbd>Ctrl</kbd>+<kbd>V</kbd>. Depois Enter.</li></ol>
+        <div class="row"><button class="btn primary" data-c="ctxt" data-k="${k}">${I.text}Copiar legenda</button><button class="btn ghost" data-c="cimg" data-k="${k}">${I.img}Copiar imagem de novo</button></div>
+        <p class="hint">Dica: com o histórico da área de transferência ligado (<kbd>Win</kbd>+<kbd>V</kbd>), nem precisa voltar: na legenda aperte <kbd>Win</kbd>+<kbd>V</kbd> e escolha o texto.</p></div></div>`).join('')
       : '<p class="hint" style="color:var(--text)">Nenhuma medição fora do critério neste equipamento. Pendência só sai quando o desvio passa de 10%.</p>'}
     <p class="hint" id="pd-msg" aria-live="polite"></p>`);
   const msg = m => { $('#pd-msg', s).textContent = m; };
@@ -4073,6 +4108,7 @@ async function pendSheet2(pid, onlyG){
     s.querySelectorAll('[data-wprev]').forEach(el => { el.innerHTML = waFmt($('#pd-t' + el.dataset.wprev, s).value); }); };
   s.addEventListener('input', e => { if (e.target.classList.contains('pdtxt')) syncBub(); });
   new MutationObserver(syncBub).observe($('#pd-img', s), {childList: true}); setTimeout(syncBub, 0);
+  if (autoCrop) setTimeout(() => s.querySelector('[data-c="crop"]')?.click(), 80);
   const setImg = async blob => { try { ph = await pendSaveImage(pid, blob); $('#pd-img', s).innerHTML = imgBox(); warm(); msg('Imagem salva como croqui do equipamento.'); } catch (e) { msg('Não consegui usar essa imagem.'); } };
   const onPaste = e => { if (!document.body.contains(s)) { document.removeEventListener('paste', onPaste); return; }
     const f = [...(e.clipboardData?.items || [])].find(x => x.type.startsWith('image/'))?.getAsFile(); if (f) { e.preventDefault(); setImg(f); } };
@@ -4088,6 +4124,7 @@ async function pendSheet2(pid, onlyG){
     if (c === 'crop' || c === 'mark') { if (!ph) { msg('Coloque uma imagem primeiro: cole um print, escolha uma imagem ou use a planta.'); return; }
       if (c === 'mark') { document.removeEventListener('paste', onPaste); closeSheet(); openSketch(ph.id, () => pendSheet2(pid)); return; }
       msg('Procurando o equipamento na planta…'); const pl = await equipPlant(p); let srcPh = ph, fo = null;
+      if (pl && !(await plantHasPdf(pl))) { await plantPdfAsk(pl); if (!document.body.contains(s)) { pendSheet2(pid, onlyG, true); return; } }
       if (pl) { fo = await plantFocus(pl, p); if (fo) srcPh = pl; }
       msg(fo ? (fo.how === 'pinos' ? 'Achei pelos pontos marcados na planta.' : 'Achei a tag na planta pela leitura automática. Confira.') : (pl ? 'Não achei o equipamento sozinho. Marque os pontos dele na planta ou recorte na mão.' : ''));
       const res = await cropImage(phSrc(srcPh), 'Recortar o equipamento', fo?.box); if (!res) return;
@@ -4102,9 +4139,12 @@ async function pendSheet2(pid, onlyG){
       let png = null; try { png = ph ? (pngCache || await imgPng()) : null; } catch (e) {}
       if (mobile && png && navigator.canShare && navigator.share) { const files = [new File([png], `pendencia-${p.name}.png`, {type:'image/png'})];
         try { if (navigator.canShare({files})) { await navigator.share({files, text}); msg('Escolha o grupo de pendências. A imagem vai com o texto na legenda.'); return; } } catch (e) { if (e.name === 'AbortError') return; } }
-      let copied = false; if (png) { try { await navigator.clipboard.write([new ClipboardItem({'image/png': png})]); copied = true; } catch (e) {} }
-      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
-      msg(copied ? 'O WhatsApp abriu com o texto. Escolha o grupo e, na conversa, aperte Ctrl+V: a imagem entra e o texto vai junto como legenda.' : png ? 'O WhatsApp abriu com o texto. Use Copiar imagem e cole (Ctrl+V) na conversa: o texto vira a legenda.' : 'O WhatsApp abriu com o texto. Coloque o croqui para mandar a imagem junto.'); }
+      if (!png) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); msg('Sem croqui: o WhatsApp abriu só com o texto.'); return; }
+      let copied = false; try { await navigator.clipboard.writeText(text); } catch (e) {}
+      try { await navigator.clipboard.write([new ClipboardItem({'image/png': png})]); copied = true; } catch (e) {}
+      const pc = $('#pd-pc' + k, s); if (pc) { pc.hidden = false; pc.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+      try { const a2 = document.createElement('a'); a2.href = 'whatsapp://'; a2.rel = 'noopener'; document.body.appendChild(a2); a2.click(); a2.remove(); } catch (e) {}
+      msg(copied ? 'Imagem copiada e WhatsApp aberto. Siga os 2 passos abaixo.' : 'Não consegui copiar a imagem. Use "Copiar imagem de novo".'); }
   });
 }
 
