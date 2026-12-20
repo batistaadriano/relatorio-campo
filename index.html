@@ -834,7 +834,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 39, APP_DATE = '20/12/2026';
+const APP_VERSION = 40, APP_DATE = '20/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -1518,7 +1518,7 @@ async function fitDoc(src){
 function pushPhoto(ph){
   const {F} = fb;
   track(F.setDoc(oref('photos', ph.id), clean({id: ph.id, itemId: ph.itemId, projectId: ph.projectId, w: ph.w, h: ph.h, takenAt: ph.takenAt,
-    note: ph.note || '', tsrc: ph.tsrc || '', srcV: ph.srcV || '', hasOrig: !!ph.orig, mt: ph.mt || Date.now()})));
+    note: ph.note || '', tsrc: ph.tsrc || '', srcV: ph.srcV || '', hasOrig: !!ph.orig, pdfParts: ph.pdfParts || 0, pdfPage: ph.pdfPage || 0, mt: ph.mt || Date.now()})));
   if (ph.src && ph.srcV && ph._bv !== ph.srcV) {
     const v = ph.srcV;
     (async () => {
@@ -2209,6 +2209,7 @@ async function plantFromFile(file, fid){
   const plId = uid(); if (typeof pdfKeep !== 'undefined' && pdfKeep) { try { await rawPut('settings', {key: 'pdf_' + plId, value: pdfKeep}); } catch (e) {} }
   await put('photos', {id: plId, itemId:'plant', projectId:'folder:' + fid, src: d, tsrc: await thumbOf(t), srcV: uid(), w, h, takenAt: Date.now(), note: file.name.replace(/\.[^.]+$/, '')});
   hideToast(); toast('Planta adicionada.');
+  if (typeof pdfKeep !== 'undefined' && pdfKeep) pdfCloudUp(plId, pdfKeep.blob, pdfKeep.page);
 }
 async function plantsUp(fid){ const folders = await getAll('folders'); const ids = fid ? pathTo(fid, folders).map(f => f.id) : [];
   let out = []; for (const id of ids.reverse()) out = out.concat(await byIdx('photos', 'projectId', 'folder:' + id)); return out; }
@@ -2219,7 +2220,7 @@ async function plantsSheet(fid){
     <div class="gph">${ps.map(p => `<div class="gphi"><img src="${phSrc(p, true)}" alt=""><span>${esc(p.note || '')}</span><button class="text-btn" data-rm="${p.id}">${I.trash}</button></div>`).join('') || '<p class="hint">Nenhuma planta ainda.</p>'}</div>
     <button class="btn primary block" data-c="add">${I.upload}Adicionar planta (PDF ou imagem)</button>`);
   s.addEventListener('click', async ev => {
-    const rm = ev.target.closest('[data-rm]'); if (rm) { await delMany({photos:[rm.dataset.rm]}); rawDelMany({settings:['pdf_' + rm.dataset.rm]}).catch(() => {}); closeSheet(); plantsSheet(fid); return; }
+    const rm = ev.target.closest('[data-rm]'); if (rm) { const pl0 = await get('photos', rm.dataset.rm); if (pl0?.pdfParts && cloud.on && fb && cloud.role !== 'viewer') for (let i = 0; i < pl0.pdfParts; i++) track(fb.F.deleteDoc(oref('blobs', rm.dataset.rm + '__pdf' + i))); await delMany({photos:[rm.dataset.rm]}); rawDelMany({settings:['pdf_' + rm.dataset.rm]}).catch(() => {}); closeSheet(); plantsSheet(fid); return; }
     if (ev.target.closest('[data-c="add"]')) { plantFolder = fid; const i = $('#in-plant'); i.value = ''; i.click(); }
   });
 }
@@ -3974,7 +3975,36 @@ async function hiresCrop(pl, rect, target = 2800){
 }
 
 /* v39: anexar o PDF original a uma planta já importada (mantém pinos e áreas) */
-async function plantHasPdf(pl){ try { return !!(await getSetting('pdf_' + pl.id))?.blob; } catch (e) { return false; } }
+/* v40: PDF da planta na nuvem da equipe, baixado só no aparelho que for recortar */
+const PDF_CHUNK = 690000, PDF_MAX = 40 * 1024 * 1024;
+const b64Of = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(b); });
+async function pdfCloudUp(plId, blob, page){
+  if (!cloud.on || !fb || cloud.role === 'viewer' || !blob) return false;
+  if (blob.size > PDF_MAX) { toast('PDF grande demais para a nuvem (máx. 40 MB). Ele fica só neste aparelho.', 4500); return false; }
+  const n = Math.ceil(blob.size / PDF_CHUNK);
+  try {
+    for (let i = 0; i < n; i++) { const pr = fb.F.setDoc(oref('blobs', plId + '__pdf' + i), {src: await b64Of(blob.slice(i * PDF_CHUNK, (i + 1) * PDF_CHUNK))}); track(pr); await pr; }
+    const cur = await get('photos', plId); if (cur) { cur.pdfParts = n; cur.pdfPage = page || 1; cur.mt = Date.now(); await put('photos', cur); }
+    return true;
+  } catch (e) { console.warn('pdf nuvem', e); return false; }
+}
+async function pdfCloudDown(pl){
+  const cur = await get('photos', pl.id) || pl, n = cur.pdfParts || 0;
+  if (!n || !cloud.on || !fb || !navigator.onLine) return false;
+  toast('Baixando o PDF da planta da nuvem…', 60000);
+  try {
+    const parts = [];
+    for (let i = 0; i < n; i++) { const d = await fb.F.getDoc(oref('blobs', pl.id + '__pdf' + i)); if (!d.exists()) throw new Error('parte ' + i);
+      const bin = atob(d.data().src), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); parts.push(u); }
+    await rawPut('settings', {key: 'pdf_' + pl.id, value: {blob: new Blob(parts, {type: 'application/pdf'}), page: cur.pdfPage || 1}});
+    hideToast(); return true;
+  } catch (e) { console.warn('pdf baixar', e); hideToast(); toast('Não consegui baixar o PDF da planta.'); return false; }
+}
+async function plantHasPdf(pl){
+  let rec = null; try { rec = await getSetting('pdf_' + pl.id); } catch (e) {}
+  if (rec?.blob) { const cur = await get('photos', pl.id); if (cur && !cur.pdfParts) pdfCloudUp(pl.id, rec.blob, rec.page); return true; }
+  return await pdfCloudDown(pl);
+}
 function plantPdfAsk(pl){
   return new Promise(resolve => {
     const s = openSheet(`<h2>Planta em baixa resolução</h2><p class="hint" style="margin:-6px 0 14px">“${esc(pl.note || 'Planta')}” foi importada no formato antigo, por isso o recorte sai borrado. Anexe o PDF original desta planta e o recorte passa a sair nítido. Os pontos e áreas marcados continuam.</p>
@@ -3987,11 +4017,12 @@ function plantPdfAsk(pl){
           let n = 1; if (pdf.numPages > 1) { const v = prompt(`O PDF tem ${pdf.numPages} páginas. Qual é a desta planta?`, '1'); n = Math.min(pdf.numPages, Math.max(1, parseInt(v) || 1)); }
           const pg = await pdf.getPage(n), vp0 = pg.getViewport({scale: 1}), r0 = vp0.width / vp0.height, r1 = (pl.w || 1) / (pl.h || 1);
           if (Math.abs(r0 - r1) / r1 > .04 && !confirm('Este PDF parece ter outro formato que a planta do app. Usar mesmo assim?')) { b.disabled = false; b.textContent = 'Anexar o PDF desta planta'; return; }
-          await rawPut('settings', {key: 'pdf_' + pl.id, value: {blob: new Blob([buf], {type: 'application/pdf'}), page: n}});
+          const pdfB = new Blob([buf], {type: 'application/pdf'}); await rawPut('settings', {key: 'pdf_' + pl.id, value: {blob: pdfB, page: n}});
           const sc = Math.min(8, 5000 / Math.max(vp0.width, vp0.height)), vp = pg.getViewport({scale: sc}), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
           const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({canvasContext: x, viewport: vp}).promise;
           const cur = await get('photos', pl.id); if (cur) { cur.src = c.toDataURL('image/jpeg', .86); cur.w = c.width; cur.h = c.height; cur.srcV = uid(); await put('photos', cur); Object.assign(pl, cur); }
-          closeSheet(); toast('PDF anexado. O recorte agora sai em alta.'); resolve(true);
+          pdfCloudUp(pl.id, pdfB, n);
+          closeSheet(); toast(cloud.on ? 'PDF anexado e enviado para a equipe. O recorte agora sai em alta.' : 'PDF anexado. O recorte agora sai em alta.'); resolve(true);
         } catch (e) { b.disabled = false; b.textContent = 'Anexar o PDF desta planta'; toast('Não consegui ler esse PDF.'); } };
       inp.click(); });
   });
