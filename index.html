@@ -739,6 +739,7 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .wabub .pdtxt{display:none}
 .wabub.edit .pdtxt{display:block;margin:6px 0 0;min-height:180px}.wabub.edit .wabub-prev{display:none}
 .pdcard .row .btn.primary{background:#25D366!important;color:#0b1a12!important;box-shadow:none}
+.btn.wa{background:#25D366;color:#0b1a12;border-color:transparent;font-weight:700}
 .sheet:has(.pdcard) #pd-img:has(img){display:none}
 .wabub-img img{cursor:zoom-in}
 
@@ -834,7 +835,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 40, APP_DATE = '20/12/2026';
+const APP_VERSION = 41, APP_DATE = '20/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -3511,6 +3512,7 @@ async function renderObra(){
       <select class="obsel" aria-label="Escolher obra">${(await obrasList()).map(o => `<option value="${o.id}" ${o.id === obra.id ? 'selected' : ''}>${esc(o.cli ? o.name + ' · ' + o.cli : o.name)}</option>`).join('')}</select></div>
     ${path[0]?.logo?.d ? `<img class="clilogo" src="${path[0].logo.d}" alt="Logo do cliente">` : ''}
     <button class="btn obbtn-g" data-act="ob-daily" data-t="${esc(obra.name + ' · ' + pav.name)}">${I.text}<span>Resumo do Dia</span></button>
+    <button class="btn obbtn-g" data-act="ob-pavsum">${I.grid}<span>Resumo do pavimento</span></button>
     <button class="btn obbtn-s" data-act="ob-status">${I.grid}<span>Status da obra</span></button>
     <button class="btn obbtn-d" data-act="ob-pdf">${I.pdf}<span>Emitir PDF</span></button>
     <button class="icon-btn obmenu" data-act="ob-nav" aria-label="Menu">${I.more}</button></header>
@@ -4196,6 +4198,69 @@ document.addEventListener('input', e => { const el = e.target; if (!el.classList
 document.addEventListener('keydown', e => { const el = e.target; if (e.key !== 'Enter' || !el.classList || !el.classList.contains('lq')) return; e.preventDefault();
   const all = [...document.querySelectorAll(`.lq[data-k="${el.dataset.k}"]`)], i = all.indexOf(el); if (all[i + 1]) all[i + 1].focus(); else el.blur(); });
 
+/* ---------- v41: resumo do pavimento (pasta) para o WhatsApp ---------- */
+async function pavText(fid, opt = {}){
+  const folders = await getAll('folders'), path = pathTo(fid, folders), pav = path[path.length - 1];
+  const obra = path.slice(0, -1).map(f => f.name).join(' · ');
+  const ids = await folderProjectIds(fid), eqs = [];
+  const T = {n:0, done:0, prog:0, todo:0, term:0, med:0, ok:0, fino:0, media:0, pend:0};
+  for (const id of ids) {
+    const p = await get('projects', id); if (!p) continue;
+    const its = (await byIdx('items', 'projectId', id)).sort(byOrder), st = eqState(p, its);
+    const e = {p, st, term:0, med:0, ok:0, fino:0, media:0, rows:[], pends:[]};
+    for (const it of its) {
+      const vz = vazParse(it.step), f = it.fields || {};
+      if (vz && vz.t) { e.term++; const m = numVal(f.v); if (m === null) continue; e.med++;
+        const a = numVal(f.proj); if (!a) continue; const v = Math.abs(m), d = (v - a) / a * 100, c = pendClass(d);
+        if (c === 'media') e.media++; else if (c === 'fino') e.fino++; else e.ok++;
+        e.rows.push({c: c || 'ok', amb: p.vazAmb?.[vz.g] || 'Ambiente ' + vz.g, t: VZT[vz.t] || vz.t, tag: f.tag || '', a, v, d});
+      } else if (it.kind === 'pend' && f.st !== 'sanada') e.pends.push(f.code ? f.code + ': ' + (it.desc || it.title) : (it.desc || it.title));
+    }
+    T.n++; T[st]++; ['term', 'med', 'ok', 'fino', 'media'].forEach(k => T[k] += e[k]); T.pend += e.pends.length; eqs.push(e);
+  }
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const ST = {done: '✅ concluído', prog: '🔄 em andamento', todo: '⏳ não iniciado'};
+  const L = [`*RESUMO DO PAVIMENTO — ${(pav?.name || '').toUpperCase()}*`, obra ? `*Obra:* ${obra}` : '', `*Data:* ${new Date().toLocaleDateString('pt-BR')}`, '----------------------------------',
+    `*Equipamentos:* ${T.n} · ✅ ${T.done} concluídos · 🔄 ${T.prog} em andamento · ⏳ ${T.todo} não iniciados`,
+    `*TAB:* ${T.med} de ${T.term} terminais medidos (${pct(T.med, T.term)}) · ✅ ${T.ok} OK · ⚠️ ${T.fino} ajuste fino · ❌ ${T.media} pendência`];
+  if (T.pend) L.push(`*Pendências abertas:* ${T.pend}`);
+  L.push('----------------------------------', '');
+  const ord = {prog: 0, done: 1, todo: 2};
+  for (const e of eqs.sort((a, b) => ord[a.st] - ord[b.st] || a.p.name.localeCompare(b.p.name, 'pt-BR', {numeric: true}))) {
+    if (e.st === 'todo' && !e.med && !opt.todo) continue;
+    const falta = e.term - e.med;
+    L.push(`*${e.p.name}* ${ST[e.st]}${falta > 0 && e.med ? (falta > 1 ? ` — faltam ${falta} leituras` : ' — falta 1 leitura') : ''}`);
+    if (e.term) L.push(`  ${e.med}/${e.term} medidos · ✅ ${e.ok} · ⚠️ ${e.fino} · ❌ ${e.media}`);
+    const show = e.rows.filter(r => r.c === 'media' || (r.c === 'fino' && opt.fino !== false) || (r.c === 'ok' && opt.ok));
+    show.sort((a, b) => ({media: 0, fino: 1, ok: 2})[a.c] - ({media: 0, fino: 1, ok: 2})[b.c]);
+    for (const r of show) L.push(`  ${r.c === 'media' ? '❌' : r.c === 'fino' ? '⚠️' : '✅'} ${r.amb} · ${r.t}${r.tag ? ' ' + r.tag : ''}: ${fmtN(r.v, 0)}/${fmtN(r.a, 0)} m³/h (${fmtPct(r.d)})`);
+    for (const pd of e.pends) L.push(`  🔴 ${pd}`);
+    L.push('');
+  }
+  const hidden = eqs.filter(e => e.st === 'todo' && !e.med).length;
+  if (hidden && !opt.todo) L.push(`_${hidden} equipamento(s) não iniciado(s) fora da lista._`);
+  return {text: L.filter((l, i) => l !== '' || i > 3).join('\n').trim(), T, name: pav?.name || ''};
+}
+async function pavSheet(fid){
+  const s = openSheet(`<h2>Resumo do pavimento</h2><p class="hint pv-sub" style="margin:-6px 0 12px">Texto pronto para o grupo do WhatsApp</p>
+    <div class="kpis pv-k" style="grid-template-columns:repeat(4,1fr)"></div>
+    <label class="check"><input type="checkbox" id="pv-fino" checked>Listar os ajustes finos</label>
+    <label class="check"><input type="checkbox" id="pv-ok">Listar também os terminais OK</label>
+    <label class="check"><input type="checkbox" id="pv-todo">Incluir equipamentos não iniciados</label>
+    <div class="field"><label class="lb" for="pv-txt">Texto (pode editar antes de enviar)</label><textarea class="inp" id="pv-txt" style="min-height:260px;font-family:ui-monospace,monospace;font-size:12.5px"></textarea></div>
+    <div class="row"><button class="btn ghost" data-c="copy">Copiar</button><button class="btn wa" data-c="wa">Enviar no WhatsApp</button></div>`);
+  const upd = async () => {
+    const r = await pavText(fid, {fino: $('#pv-fino', s).checked, ok: $('#pv-ok', s).checked, todo: $('#pv-todo', s).checked});
+    $('#pv-txt', s).value = r.text; $('.pv-sub', s).textContent = r.name + ' · texto pronto para o grupo do WhatsApp';
+    $('.pv-k', s).innerHTML = `<div class="kpi k-none"><b>${r.T.med}/${r.T.term}</b><span>Medidos</span></div><div class="kpi k-ok"><b>${r.T.ok}</b><span>OK</span></div><div class="kpi k-warn"><b>${r.T.fino}</b><span>Ajuste fino</span></div><div class="kpi k-bad"><b>${r.T.media}</b><span>Pendência</span></div>`;
+  };
+  s.addEventListener('change', ev => { if (/^pv-/.test(ev.target.id || '') && ev.target.type === 'checkbox') upd(); });
+  s.addEventListener('click', async ev => { const b = ev.target.closest('[data-c]'); if (!b) return; const t = $('#pv-txt', s).value;
+    if (b.dataset.c === 'copy') { try { await navigator.clipboard.writeText(t); toast('Resumo copiado. É só colar no WhatsApp.'); } catch (e) { $('#pv-txt', s).select(); document.execCommand('copy'); toast('Resumo copiado.'); } }
+    if (b.dataset.c === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); });
+  upd();
+}
+
 /* ---------- equipamento concluído (para o Resumo do Dia) ---------- */
 function eqComplete(p, items){
   if (!tplOf(p).guided) return items.length > 0;
@@ -4797,6 +4862,7 @@ document.addEventListener('click', async e => {
     case 'filter': view.filter = b.dataset.f; render(); break;
     case 'mfilter': view.mf = b.dataset.f; render(); break;
     case 'ob-status': obraStatusSheet(view.id); break;
+    case 'ob-pavsum': pavSheet(view.pav || view.id); break;
     case 'bulk-ph': await flushGuideFields(); bulkG = +b.dataset.g; { const i = $('#in-bulk'); i.value = ''; i.click(); } break;
     case 'pfseg': { const it = await get('items', id); if (!it) break; const k = b.dataset.k, v = b.dataset.v, f = {...(it.fields || {})};
       f[k] = k === 'disc' && f[k] === v ? '' : v; if (k === 'st') { f.sanAt = v === 'sanada' ? Date.now() : null; it.status = v === 'sanada' ? 'ok' : 'anomalia'; }
@@ -4860,6 +4926,7 @@ document.addEventListener('click', async e => {
         {icon:'img', label:'Plantas do projeto (para croqui)', run: () => plantsSheet(f.id)},
         ...(f.parentId ? [{icon:'sheet', label:'Importar equipamentos (planilha com cores)', run: () => eqxPick(f.id)}, {icon:'grid', label:'Status da obra (resumo por andar)', run: () => obraStatusSheet(f.id)}] : []),
         {icon:'text', label:'Resumo do Dia (WhatsApp)', run: async () => dailySheet(await folderProjectIds(f.id), f.name)},
+        {icon:'grid', label:'Resumo do pavimento (WhatsApp)', run: () => pavSheet(f.id)},
         {icon:'save', label:'Baixar fotos da equipe (pasta toda)', run: async () => dlTeam(await folderProjectIds(f.id))},
         {icon:'img', label: f.logo ? 'Trocar logo do cliente' : 'Logo do cliente (aparece no relatório)', run: () => { flogoTarget = f.id; $('#in-flogo').value = ''; $('#in-flogo').click(); }},
         ...(f.logo ? [{icon:'trash', label:'Remover logo do cliente', run: async () => { delete f.logo; await put('folders', f); toast('Logo removido.'); }}] : []),
