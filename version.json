@@ -1,1 +1,1 @@
-{"version":42,"date":"21/12/2026","notes":"Trocas de ar por hora do ambiente: informe área e pé-direito, o app calcula o volume e as trocas/h com o insuflamento medido e de projeto, compara com o mínimo e salva no balanço do ambiente."}
+{"version":43,"date":"21/12/2026","notes":"Efeito cascata separado por sala no painel do pavimento, cada uma com as trocas de ar por hora (toque para calcular). O cartão de TAB também mostra as trocas/h."}

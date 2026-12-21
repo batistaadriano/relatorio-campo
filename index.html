@@ -747,6 +747,12 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .pcflow{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(37,211,102,.10);border:1px solid rgba(37,211,102,.35);font-size:14px}
 .pcflow ol{margin:8px 0 10px;padding-left:20px;line-height:1.5}.pcflow li{margin-bottom:6px}
 .pcflow kbd{font:600 12px ui-monospace,monospace;padding:1px 6px;border-radius:6px;background:var(--surface2);border:1px solid var(--line)}
+.cscards{display:grid;gap:12px;padding:0 14px 14px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.cscard{border:1px solid var(--line);border-radius:18px;background:var(--surface2);overflow:hidden}.cscard.has-bad{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.cscard-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.cscard-h>div{display:grid;gap:2px;min-width:0}.cscard-h span{font-size:12px;color:var(--muted)}
+.cscard .obrow{border-radius:0;border-left:0;border-right:0;background:transparent}
+.achchip{flex:none;display:grid;justify-items:center;padding:6px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;min-width:84px}
+.achchip b{font-size:18px;line-height:1.1}.achchip small{font-size:10.5px;color:var(--muted)}.achchip.a-ok{border-color:#059669}.achchip.a-ok b{color:#10B981}.achchip.a-bad{border-color:#E11D48}.achchip.a-bad b{color:#F43F5E}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -835,7 +841,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 42, APP_DATE = '20/12/2026';
+const APP_VERSION = 43, APP_DATE = '20/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -3542,7 +3548,7 @@ async function renderObra(){
       const pms = mem.map(pinMeas), nP = pms.filter(m => m.lvl === 'bad').length, nF = pms.filter(m => m.lvl === 'warn').length;
       return `<div class="obcard ${nP ? 'has-p' : ''}"><div class="obcard-h"><div><b>${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</b><span>${esc(p.name)}${b.vol ? ' · Vol ' + fmtN(b.vol, 1) + ' m³' : ''}</span>
         ${nP || nF ? `<button class="pbtn ${nP ? '' : 'af'}" data-act="gpend" data-id="${p.id}" data-g="${g}" title="Gerar pendência deste ambiente"><i>${nP ? 'P' : 'AF'}</i>${nP ? 'Gerar pendência' : 'Ajuste fino · gerar aviso'}</button>` : ''}</div>
-        <div class="obbal">Ins <b>${fmtN(b.ins, 0)}</b> · Exa/Ret <b>${fmtN(b.out, 0)}</b><br>Bal <b class="${b.bal >= 0 ? 'pos' : 'neg'}">${b.bal > 0 ? '+' : ''}${fmtN(b.bal, 0)} m³/h</b>${b.ach !== null ? ' (' + b.ach.toFixed(1).replace('.', ',') + ' ACH)' : ''}</div></div>
+        <div class="obbal">Ins <b>${fmtN(b.ins, 0)}</b> · Exa/Ret <b>${fmtN(b.out, 0)}</b><br>Bal <b class="${b.bal >= 0 ? 'pos' : 'neg'}">${b.bal > 0 ? '+' : ''}${fmtN(b.bal, 0)} m³/h</b>${b.ach !== null ? '<br><b>' + b.ach.toFixed(1).replace('.', ',') + '</b> trocas/h' : ''}</div></div>
         ${mem.map(i => { const m = pinMeas(i), f = i.fields || {}; return `<div class="obrow" role="button" tabindex="0" data-act="mopen" data-id="${i.id}"><span><b>${esc(f.tag || f.pin || VZT[vazParse(i.step).t] + ' ' + vazParse(i.step).n)}</b><small>${esc([f.term, f.local].filter(Boolean).join(' · ') || VZT[vazParse(i.step).t])}</small><small>Proj: ${esc(f.proj || '—')} m³/h · Med: ${m.v !== null ? fmtN(m.v, 0) : '—'} m³/h</small>${(() => { const a = numVal(f.proj); if (!a || m.v === null) return ''; const w = Math.min(100, m.v / (a * 1.5) * 100); return `<span class="mbar l-${m.lvl}" aria-hidden="true"><i style="width:${w.toFixed(1)}%"></i><em></em></span>`; })()}</span>${m.lvl === 'bad' ? `<button class="pmark" data-act="gpend" data-id="${p.id}" data-g="${g}" aria-label="Pendência: gerar mensagem" title="Pendência: toque para gerar">P</button>` : ''}<span class="mdev d-${m.lvl}">${fmtDv(m.d)} ${m.lvl === 'ok' ? 'OK' : m.lvl === 'warn' ? 'Ajuste fino' : m.lvl === 'bad' ? 'Pendência' : ''}</span></div>`; }).join('')}</div>`; }); }).join('');
   const title = path.map(f => f.name).join(' · ');
   app.innerHTML = `
@@ -3583,9 +3589,15 @@ async function renderObra(){
       ${projects.map(p => { const its = items.filter(i => i.projectId === p.id), ms = its.filter(i => vazParse(i.step)?.t || (i.step || '').startsWith('hid_')).map(pinMeas).filter(m => m.d !== null);
         const okc = ms.filter(m => m.lvl === 'ok').length, pc = its.filter(i => i.kind === 'pend' && i.fields?.st !== 'sanada').length;
         return `<button class="obrow" data-act="open-project" data-id="${p.id}"><span class="obeq">${I.clip}</span><span><b>${esc(p.name)}</b><small>${p.planStatus ? `<span class="pst pst-${p.planStatus}">${PLAN_ST[p.planStatus]}</span> ` : ''}${esc(tplOf(p).name)}${ms.length ? ' · TAB ' + okc + '/' + ms.length : ''}${pc ? ' · ' + pc + ' pendência(s)' : ''}</small></span>${chev}</button>`; }).join('') || '<p class="hint" style="padding:0 16px 16px">Nenhum equipamento neste pavimento.</p>'}</section>
-    ${casc.length ? `<section class="obpanel"><div class="obsec"><b>Efeito cascata &amp; pressão diferencial (ΔP)</b><small>Sequência de referência entre ambientes adjacentes</small></div>
-      ${casc.map((c, k) => `<button class="obrow" data-act="mopen" data-id="${c.i.id}"><span class="obn">${k + 1}</span><span><b>${esc(c.r.ref || c.amb)}</b><small>${esc(c.amb)} · Critério exigido: ${esc(c.r.crit || '—')} Pa</small></span>
-        <span class="obdp"><small>ΔP medido</small><b>${esc(c.r.v || '—')} Pa</b></span><span class="mdev d-${c.st === null ? 'none' : c.st ? 'ok' : 'bad'}">${c.st === null ? '—' : c.st ? 'OK' : 'Fora'}</span></button>`).join('')}</section>` : ''}
+    ${casc.length ? (() => { const grp = new Map(); casc.forEach(c => { const k = c.i.projectId + '|' + c.i.step.slice(5); if (!grp.has(k)) grp.set(k, []); grp.get(k).push(c); });
+      return `<section class="obpanel"><div class="obsec"><b>Efeito cascata &amp; pressão diferencial (ΔP)</b><small>${grp.size} ${grp.size === 1 ? 'ambiente' : 'ambientes'} · cada sala separada, com as trocas de ar por hora</small></div>
+      <div class="cscards">${[...grp.values()].map(cs => { const i0 = cs[0].i, p = projects.find(x => x.id === i0.projectId), g = i0.step.slice(5);
+        const mem = items.filter(i => i.projectId === i0.projectId && vazParse(i.step)?.g == g && vazParse(i.step)?.t), bb = p ? ambBalance(p, mem, g) : {ach: null, vol: null};
+        const mn = numVal(p?.vazAchMin?.[g]), okA = bb.ach === null || mn === null ? 'none' : bb.ach >= mn ? 'ok' : 'bad', nOk = cs.filter(c => c.st).length, nBad = cs.filter(c => c.st === false).length;
+        return `<div class="cscard ${nBad ? 'has-bad' : ''}"><div class="cscard-h"><div><b>${esc(cs[0].amb || 'Ambiente ' + g)}</b><span>${esc(p?.name || '')}${bb.vol ? ' · Vol ' + fmtN(bb.vol, 1) + ' m³' : ''} · ΔP ${nOk}/${cs.length} OK</span></div>
+          <button class="achchip a-${okA}" data-act="ach-ob" data-id="${i0.projectId}" data-g="${g}" title="Calcular trocas de ar">${bb.ach !== null ? `<b>${bb.ach.toFixed(1).replace('.', ',')}</b><small>trocas/h${mn !== null ? ' · mín. ' + String(mn).replace('.', ',') : ''}</small>` : `<b>—</b><small>calcular trocas/h</small>`}</button></div>
+          ${cs.map(c => `<button class="obrow" data-act="mopen" data-id="${c.i.id}"><span><b>${esc(c.r.ref || 'Referência')}</b><small>Critério exigido: ${esc(c.r.crit || '—')} Pa</small></span>
+            <span class="obdp"><small>ΔP medido</small><b>${esc(c.r.v || '—')} Pa</b></span><span class="mdev d-${c.st === null ? 'none' : c.st ? 'ok' : 'bad'}">${c.st === null ? '—' : c.st ? 'OK' : 'Fora'}</span></button>`).join('')}</div>`; }).join('')}</div></section>`; })() : ''}
     <section class="obpanel"><div class="obsec"><b>TAB &amp; vazão por ambiente</b><small>Balanço automático de insuflamento × retorno/exaustão</small></div>
       ${ambCards || '<p class="hint" style="padding:0 16px 16px">Nenhuma medição de vazão neste pavimento ainda.</p>'}</section>
     ${pends.length ? `<section class="obpanel"><div class="obsec"><b>Pendências</b><small>${abertas.length} abertas · ${pends.length - abertas.length} sanadas</small></div>
@@ -5010,6 +5022,7 @@ document.addEventListener('click', async e => {
       const ns = vazMembers(its, g).filter(m => vazParse(m.step).t === t).map(m => vazParse(m.step).n); view['n' + g + t] = Math.max(1, ...ns, view['n' + g + t] || 0) + 1; render(); break; }
     case 'add-type': view.addT = [...(view.addT || []), b.dataset.g + b.dataset.t]; render(); break;
     case 'ach': await flushGuideFields(); achSheet(view.id, b.dataset.g); break;
+    case 'ach-ob': achSheet(b.dataset.id, b.dataset.g); break;
     case 'add-amb': { await flushGuideFields(); const p0 = await get('projects', view.id), its = await byIdx('items', 'projectId', view.id);
       const n = Math.max(p0.vazN || 1, ...its.map(i => vazParse(i.step)?.g || 0)) + 1; p0.vazN = n; await put('projects', p0);
       view.step = guideSteps(its, p0).findIndex(s => s.key === 'vaz_' + n); render(); break; }
