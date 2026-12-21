@@ -835,7 +835,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 41, APP_DATE = '20/12/2026';
+const APP_VERSION = 42, APP_DATE = '20/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -2792,6 +2792,7 @@ async function renderVazGroup(p, items, st, i, s){
     ${await cascHtml(p, items, g)}
     ${html}
     ${extra.length ? `<div class="row" style="margin-bottom:10px">${extra.map(t => `<button class="btn ghost" data-act="add-type" data-g="${g}" data-t="${t}">${I.plus}${VZT[t]}</button>`).join('')}</div>` : ''}
+    <button class="btn ghost block" data-act="ach" data-g="${g}" style="margin-bottom:10px">${I.grid}Trocas de ar por hora (área × PD)</button>
     <button class="btn ghost block" data-act="add-amb" style="margin-bottom:10px">${I.plus}Adicionar outro ambiente</button>
     <button class="btn ghost block" data-act="pend-new">${I.flag}Registrar pendência</button>
   </main>
@@ -3384,6 +3385,44 @@ function ambBalance(p, mem, g){
   const sum = ts => mem.filter(m => ts.includes(vazParse(m.step)?.t)).reduce((a, m) => a + (numVal(m.fields?.v) === null ? 0 : Math.abs(numVal(m.fields.v))), 0);
   const ins = sum(['ins']), out = sum(['ret', 'exa']), vol = numVal(p.vazVol?.[g]);
   return {ins, out, bal: ins - out, vol, ach: vol ? ins / vol : null};
+}
+/* ---------- v42: trocas de ar por hora do ambiente (área × pé-direito) ---------- */
+async function achSheet(pid, g){
+  const p = await get('projects', pid), its = await byIdx('items', 'projectId', pid);
+  const mem = its.filter(i => { const v = vazParse(i.step); return v && v.g == g && v.t; });
+  const sum = (key, ts) => mem.filter(m => ts.includes(vazParse(m.step).t)).reduce((a, m) => a + Math.abs(numVal(m.fields?.[key]) || 0), 0);
+  const insM = sum('v', ['ins']), insP = sum('proj', ['ins']), amb = p.vazAmb?.[g] || 'Ambiente ' + g;
+  const n = v => String(v ?? '').replace('.', ',');
+  const s = openSheet(`<h2>Trocas de ar por hora</h2><p class="hint" style="margin:-6px 0 12px">${esc(p.name)} · ${esc(amb)}</p>
+    <div class="two"><div class="field"><label class="lb" for="ach-a">Área do ambiente (m²)</label><input class="inp" id="ach-a" inputmode="decimal" value="${esc(n(p.vazArea?.[g]))}" placeholder="Ex.: 42,5"></div>
+      <div class="field"><label class="lb" for="ach-pd">Pé-direito, PD (m)</label><input class="inp" id="ach-pd" inputmode="decimal" value="${esc(n(p.vazPd?.[g]))}" placeholder="Ex.: 3,00"></div></div>
+    <div class="two"><div class="field"><label class="lb" for="ach-ins">Insuflamento medido (m³/h)</label><input class="inp" id="ach-ins" inputmode="decimal" value="${insM ? Math.round(insM) : ''}" placeholder="Soma do insuflamento"></div>
+      <div class="field"><label class="lb" for="ach-min">Mínimo exigido (trocas/h) <span style="font-weight:400;color:var(--muted)">opcional</span></label><input class="inp" id="ach-min" inputmode="decimal" value="${esc(n(p.vazAchMin?.[g] ?? localStorage.getItem('rc_ach_min') ?? ''))}" placeholder="Ex.: 25"></div></div>
+    <div class="kpis" id="ach-k" style="grid-template-columns:repeat(3,1fr)"></div>
+    <p class="hint" id="ach-h" style="margin:8px 0 12px"></p>
+    <div class="row"><button class="btn ghost" data-c="copy">Copiar texto</button><button class="btn primary" data-c="save">Salvar no ambiente</button></div>`);
+  const calc = () => {
+    const a = numVal($('#ach-a', s).value), pd = numVal($('#ach-pd', s).value), ins = numVal($('#ach-ins', s).value), mn = numVal($('#ach-min', s).value);
+    const vol = a && pd ? a * pd : null, achM = vol && ins ? ins / vol : null, achP = vol && insP ? insP / vol : null;
+    const f1 = x => x === null ? '—' : x.toFixed(1).replace('.', ',');
+    const cls = achM === null || mn === null ? 'k-none' : achM >= mn ? 'k-ok' : 'k-bad';
+    $('#ach-k', s).innerHTML = `<div class="kpi k-none"><b>${vol === null ? '—' : fmtN(vol, 1)}</b><span>Volume (m³)</span></div><div class="kpi ${cls}"><b>${f1(achM)}</b><span>Trocas/h medidas</span></div><div class="kpi k-none"><b>${f1(achP)}</b><span>Trocas/h de projeto</span></div>`;
+    $('#ach-h', s).textContent = vol === null ? 'Informe a área e o pé-direito.' : `Trocas/h = insuflamento ÷ (área × PD) = ${fmtN(ins || 0, 0)} ÷ ${fmtN(vol, 1)}` + (mn !== null && achM !== null ? (achM >= mn ? ` · atende o mínimo de ${f1(mn)}.` : ` · abaixo do mínimo de ${f1(mn)}: faltam ${fmtN(mn * vol - ins, 0)} m³/h.`) : '');
+    return {a, pd, ins, mn, vol, achM, achP, f1};
+  };
+  s.addEventListener('input', calc); calc();
+  s.addEventListener('click', async ev => { const b = ev.target.closest('[data-c]'); if (!b) return; const r = calc();
+    if (b.dataset.c === 'copy') {
+      const t = [`*Trocas de ar — ${amb}*`, `*Equipamento:* ${p.name}`, `Área ${fmtN(r.a || 0, 2)} m² × PD ${fmtN(r.pd || 0, 2)} m = ${r.vol === null ? '—' : fmtN(r.vol, 1)} m³`, `Insuflamento medido: ${fmtN(r.ins || 0, 0)} m³/h → *${r.f1(r.achM)} trocas/h*`, insP ? `Projeto: ${fmtN(insP, 0)} m³/h → ${r.f1(r.achP)} trocas/h` : '', r.mn !== null && r.achM !== null ? (r.achM >= r.mn ? `✅ Atende o mínimo de ${r.f1(r.mn)} trocas/h` : `❌ Abaixo do mínimo de ${r.f1(r.mn)} trocas/h`) : ''].filter(Boolean).join('\n');
+      try { await navigator.clipboard.writeText(t); toast('Texto copiado.'); } catch (e) { toast('Não consegui copiar.'); } return; }
+    if (b.dataset.c === 'save') {
+      if (r.vol === null) { toast('Informe a área e o pé-direito.'); return; }
+      const cur = await get('projects', pid);
+      cur.vazArea = {...(cur.vazArea || {}), [g]: String(r.a)}; cur.vazPd = {...(cur.vazPd || {}), [g]: String(r.pd)};
+      cur.vazVol = {...(cur.vazVol || {}), [g]: String(+r.vol.toFixed(2))};
+      if (r.mn !== null) { cur.vazAchMin = {...(cur.vazAchMin || {}), [g]: String(r.mn)}; localStorage.setItem('rc_ach_min', String(r.mn)); }
+      cur.updatedAt = Date.now(); await put('projects', cur); closeSheet(); toast('Volume salvo. As trocas/h aparecem no balanço do ambiente.'); render(); }
+  });
 }
 function balHtml(p, mem, g){
   const b = ambBalance(p, mem, g);
@@ -4970,6 +5009,7 @@ document.addEventListener('click', async e => {
     case 'add-meas': { await flushGuideFields(); const g = +b.dataset.g, t = b.dataset.t, its = await byIdx('items', 'projectId', view.id);
       const ns = vazMembers(its, g).filter(m => vazParse(m.step).t === t).map(m => vazParse(m.step).n); view['n' + g + t] = Math.max(1, ...ns, view['n' + g + t] || 0) + 1; render(); break; }
     case 'add-type': view.addT = [...(view.addT || []), b.dataset.g + b.dataset.t]; render(); break;
+    case 'ach': await flushGuideFields(); achSheet(view.id, b.dataset.g); break;
     case 'add-amb': { await flushGuideFields(); const p0 = await get('projects', view.id), its = await byIdx('items', 'projectId', view.id);
       const n = Math.max(p0.vazN || 1, ...its.map(i => vazParse(i.step)?.g || 0)) + 1; p0.vazN = n; await put('projects', p0);
       view.step = guideSteps(its, p0).findIndex(s => s.key === 'vaz_' + n); render(); break; }
