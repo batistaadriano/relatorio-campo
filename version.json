@@ -1,1 +1,1 @@
-{"version":43,"date":"21/12/2026","notes":"Efeito cascata separado por sala no painel do pavimento, cada uma com as trocas de ar por hora (toque para calcular). O cartão de TAB também mostra as trocas/h."}
+{"version":44,"date":"21/12/2026","notes":"Soma das vazões: total de projeto × medido por tipo (insuflamento, retorno, exaustão) no ambiente com vários terminais, no resumo do equipamento, na lista de equipamentos do pavimento e no Resumo do pavimento."}

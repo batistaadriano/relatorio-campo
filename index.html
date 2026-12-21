@@ -753,6 +753,14 @@ body{min-height:100vh;background-repeat:no-repeat!important;background-attachmen
 .cscard .obrow{border-radius:0;border-left:0;border-right:0;background:transparent}
 .achchip{flex:none;display:grid;justify-items:center;padding:6px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;min-width:84px}
 .achchip b{font-size:18px;line-height:1.1}.achchip small{font-size:10.5px;color:var(--muted)}.achchip.a-ok{border-color:#059669}.achchip.a-ok b{color:#10B981}.achchip.a-bad{border-color:#E11D48}.achchip.a-bad b{color:#F43F5E}
+.vtot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 4px}
+.vtot-c{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--surface);display:grid;grid-template-columns:1fr 1fr auto;gap:4px 10px;align-items:end}
+.vtot-c>span{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.vtot-c small{display:block;font-size:11px;color:var(--muted)}.vtot-c b{font-size:20px}.vtot-c em{font-style:normal;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--surface2)}
+.vtot-c p{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+.vtot-c.c-ok em{color:#10B981}.vtot-c.c-warn em{color:#F59E0B}.vtot-c.c-bad em{color:#F43F5E}.vtot-c.c-bad{border-color:color-mix(in srgb,#F43F5E 50%,transparent)}
+.vtot-l{color:var(--text)!important;opacity:.85}
+.vtot-s{grid-template-columns:repeat(auto-fill,minmax(240px,380px));margin:0;padding:10px 14px;border-bottom:1px solid var(--line)}.vtot-s .vtot-c{padding:8px 12px;border-radius:14px}.vtot-s .vtot-c b{font-size:16px}
 </style>
 <script>try{var t=localStorage.getItem('rc_theme')||'dark';if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -841,7 +849,7 @@ async function os(name, mode = 'readonly'){ const d = await idb(); return d.tran
 const getAll = async n => P((await os(n)).getAll());
 const byIdx = async (n, idx, v) => P((await os(n)).index(idx).getAll(v));
 const get = async (n, k) => P((await os(n)).get(k));
-const APP_VERSION = 43, APP_DATE = '20/12/2026';
+const APP_VERSION = 44, APP_DATE = '20/12/2026';
 const SYNCED = ['folders', 'projects', 'items', 'photos'];
 const rawPut = async (n, v) => P((await os(n, 'readwrite')).put(v));
 const put = async (n, v) => { if (SYNCED.includes(n) && v) v.mt = Date.now(); let r; try { r = await rawPut(n, v); } catch (e) { setSaveState('err'); throw e; } cloudPush(n, [v]); if (n !== 'settings') setSaveState('ok'); return r; };
@@ -3296,6 +3304,21 @@ async function folderCompanySheet(fid){
   });
 }
 
+/* ---------- v44: soma das vazões do equipamento (projeto × medido) ---------- */
+function vazTotals(items){
+  const T = {};
+  for (const i of items) { const v = vazParse(i.step); if (!v || !v.t) continue; const f = i.fields || {}, a = numVal(f.proj), m = numVal(f.v);
+    const k = v.t === 'exa' ? 'exa' : v.t, o = T[k] || (T[k] = {t: k, n: 0, med: 0, aAll: 0, mAll: 0, aP: 0, mP: 0});
+    o.n++; if (a) o.aAll += Math.abs(a); if (m !== null) { o.med++; o.mAll += Math.abs(m); } if (a && m !== null) { o.aP += Math.abs(a); o.mP += Math.abs(m); } }
+  return ['ins', 'ret', 'exa', 'ext'].filter(k => T[k]).map(k => { const o = T[k]; o.d = o.aP ? (o.mP - o.aP) / o.aP * 100 : null; o.c = o.d === null ? 'none' : pendClass(o.d) === 'media' ? 'bad' : pendClass(o.d) === 'fino' ? 'warn' : 'ok'; return o; });
+}
+function totHtml(items, multi){
+  const tt = vazTotals(items).filter(o => !multi || o.n > 1); if (!tt.length) return '';
+  return `<div class="vtot">${tt.map(o => `<div class="vtot-c c-${o.c}"><span>${VZT[o.t]} · total</span>
+    <div><small>Projeto</small><b>${fmtN(o.aAll, 0)}</b></div><div><small>Medido</small><b>${o.med ? fmtN(o.mAll, 0) : '—'}</b></div>
+    <em>${o.d === null ? 'sem leitura' : fmtPct(o.d)}</em><p>${o.med}/${o.n} medidos${o.med && o.med < o.n ? ' · desvio só dos medidos' : ''}</p></div>`).join('')}</div>`;
+}
+const totTxt = items => vazTotals(items).filter(o => o.med).map(o => `${VZT[o.t]}: ${fmtN(o.mP, 0)}/${fmtN(o.aP, 0)} m³/h (${fmtPct(o.d)})`).join(' · ');
 /* ---------- resumo do equipamento (indicadores e medições por terminal) ---------- */
 function resumoHtml(p, items, mf){
   const PRE = {ins:'INS', ret:'RET', exa:'EXA', ext:'AEX', hid:'HID'};
@@ -3319,6 +3342,7 @@ function resumoHtml(p, items, mf){
       <div class="kpi k-bad"><i>${I.flag}</i><b>${out}</b><span>Fora da tolerância (±10%)</span></div>
       <div class="kpi k-${avg === null ? 'none' : lvl(avg)}"><i>${I.sheet}</i><b>${avg === null ? '—' : avg.toFixed(1).replace('.', ',') + '%'}</b><span>Desvio médio geral</span></div>
     </div>
+    ${totHtml(items)}
     <div class="sec"><h2>Medições por terminal</h2></div>
     <div class="chips" role="group" aria-label="Filtro das medições" style="margin-top:0">
       ${[['all', 'Todos'], ['ins', 'Insuflamento'], ['ret', 'Retorno e exaustão']].map(([k, l]) => `<button class="chip" data-act="mfilter" data-f="${k}" aria-pressed="${mf === k}">${l}</button>`).join('')}</div>
@@ -3549,6 +3573,7 @@ async function renderObra(){
       return `<div class="obcard ${nP ? 'has-p' : ''}"><div class="obcard-h"><div><b>${esc(p.vazAmb?.[g] || 'Ambiente ' + g)}</b><span>${esc(p.name)}${b.vol ? ' · Vol ' + fmtN(b.vol, 1) + ' m³' : ''}</span>
         ${nP || nF ? `<button class="pbtn ${nP ? '' : 'af'}" data-act="gpend" data-id="${p.id}" data-g="${g}" title="Gerar pendência deste ambiente"><i>${nP ? 'P' : 'AF'}</i>${nP ? 'Gerar pendência' : 'Ajuste fino · gerar aviso'}</button>` : ''}</div>
         <div class="obbal">Ins <b>${fmtN(b.ins, 0)}</b> · Exa/Ret <b>${fmtN(b.out, 0)}</b><br>Bal <b class="${b.bal >= 0 ? 'pos' : 'neg'}">${b.bal > 0 ? '+' : ''}${fmtN(b.bal, 0)} m³/h</b>${b.ach !== null ? '<br><b>' + b.ach.toFixed(1).replace('.', ',') + '</b> trocas/h' : ''}</div></div>
+        ${totHtml(mem, true).replace('class="vtot"', 'class="vtot vtot-s"')}
         ${mem.map(i => { const m = pinMeas(i), f = i.fields || {}; return `<div class="obrow" role="button" tabindex="0" data-act="mopen" data-id="${i.id}"><span><b>${esc(f.tag || f.pin || VZT[vazParse(i.step).t] + ' ' + vazParse(i.step).n)}</b><small>${esc([f.term, f.local].filter(Boolean).join(' · ') || VZT[vazParse(i.step).t])}</small><small>Proj: ${esc(f.proj || '—')} m³/h · Med: ${m.v !== null ? fmtN(m.v, 0) : '—'} m³/h</small>${(() => { const a = numVal(f.proj); if (!a || m.v === null) return ''; const w = Math.min(100, m.v / (a * 1.5) * 100); return `<span class="mbar l-${m.lvl}" aria-hidden="true"><i style="width:${w.toFixed(1)}%"></i><em></em></span>`; })()}</span>${m.lvl === 'bad' ? `<button class="pmark" data-act="gpend" data-id="${p.id}" data-g="${g}" aria-label="Pendência: gerar mensagem" title="Pendência: toque para gerar">P</button>` : ''}<span class="mdev d-${m.lvl}">${fmtDv(m.d)} ${m.lvl === 'ok' ? 'OK' : m.lvl === 'warn' ? 'Ajuste fino' : m.lvl === 'bad' ? 'Pendência' : ''}</span></div>`; }).join('')}</div>`; }); }).join('');
   const title = path.map(f => f.name).join(' · ');
   app.innerHTML = `
@@ -3588,7 +3613,7 @@ async function renderObra(){
       <div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn obbtn-t" data-act="lanc-pav">${I.sheet}<span>Lançar medições</span></button><button class="btn obbtn-t" data-act="new-report">${I.plus}<span>Novo equipamento</span></button></div></div>
       ${projects.map(p => { const its = items.filter(i => i.projectId === p.id), ms = its.filter(i => vazParse(i.step)?.t || (i.step || '').startsWith('hid_')).map(pinMeas).filter(m => m.d !== null);
         const okc = ms.filter(m => m.lvl === 'ok').length, pc = its.filter(i => i.kind === 'pend' && i.fields?.st !== 'sanada').length;
-        return `<button class="obrow" data-act="open-project" data-id="${p.id}"><span class="obeq">${I.clip}</span><span><b>${esc(p.name)}</b><small>${p.planStatus ? `<span class="pst pst-${p.planStatus}">${PLAN_ST[p.planStatus]}</span> ` : ''}${esc(tplOf(p).name)}${ms.length ? ' · TAB ' + okc + '/' + ms.length : ''}${pc ? ' · ' + pc + ' pendência(s)' : ''}</small></span>${chev}</button>`; }).join('') || '<p class="hint" style="padding:0 16px 16px">Nenhum equipamento neste pavimento.</p>'}</section>
+        return `<button class="obrow" data-act="open-project" data-id="${p.id}"><span class="obeq">${I.clip}</span><span><b>${esc(p.name)}</b><small>${p.planStatus ? `<span class="pst pst-${p.planStatus}">${PLAN_ST[p.planStatus]}</span> ` : ''}${esc(tplOf(p).name)}${ms.length ? ' · TAB ' + okc + '/' + ms.length : ''}${pc ? ' · ' + pc + ' pendência(s)' : ''}</small>${totTxt(its) ? `<small class="vtot-l">Σ ${esc(totTxt(its))}</small>` : ''}</span>${chev}</button>`; }).join('') || '<p class="hint" style="padding:0 16px 16px">Nenhum equipamento neste pavimento.</p>'}</section>
     ${casc.length ? (() => { const grp = new Map(); casc.forEach(c => { const k = c.i.projectId + '|' + c.i.step.slice(5); if (!grp.has(k)) grp.set(k, []); grp.get(k).push(c); });
       return `<section class="obpanel"><div class="obsec"><b>Efeito cascata &amp; pressão diferencial (ΔP)</b><small>${grp.size} ${grp.size === 1 ? 'ambiente' : 'ambientes'} · cada sala separada, com as trocas de ar por hora</small></div>
       <div class="cscards">${[...grp.values()].map(cs => { const i0 = cs[0].i, p = projects.find(x => x.id === i0.projectId), g = i0.step.slice(5);
@@ -4267,7 +4292,7 @@ async function pavText(fid, opt = {}){
         e.rows.push({c: c || 'ok', amb: p.vazAmb?.[vz.g] || 'Ambiente ' + vz.g, t: VZT[vz.t] || vz.t, tag: f.tag || '', a, v, d});
       } else if (it.kind === 'pend' && f.st !== 'sanada') e.pends.push(f.code ? f.code + ': ' + (it.desc || it.title) : (it.desc || it.title));
     }
-    T.n++; T[st]++; ['term', 'med', 'ok', 'fino', 'media'].forEach(k => T[k] += e[k]); T.pend += e.pends.length; eqs.push(e);
+    e.tot = totTxt(its); T.n++; T[st]++; ['term', 'med', 'ok', 'fino', 'media'].forEach(k => T[k] += e[k]); T.pend += e.pends.length; eqs.push(e);
   }
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
   const ST = {done: '✅ concluído', prog: '🔄 em andamento', todo: '⏳ não iniciado'};
@@ -4282,6 +4307,7 @@ async function pavText(fid, opt = {}){
     const falta = e.term - e.med;
     L.push(`*${e.p.name}* ${ST[e.st]}${falta > 0 && e.med ? (falta > 1 ? ` — faltam ${falta} leituras` : ' — falta 1 leitura') : ''}`);
     if (e.term) L.push(`  ${e.med}/${e.term} medidos · ✅ ${e.ok} · ⚠️ ${e.fino} · ❌ ${e.media}`);
+    if (e.tot) L.push(`  Σ ${e.tot}`);
     const show = e.rows.filter(r => r.c === 'media' || (r.c === 'fino' && opt.fino !== false) || (r.c === 'ok' && opt.ok));
     show.sort((a, b) => ({media: 0, fino: 1, ok: 2})[a.c] - ({media: 0, fino: 1, ok: 2})[b.c]);
     for (const r of show) L.push(`  ${r.c === 'media' ? '❌' : r.c === 'fino' ? '⚠️' : '✅'} ${r.amb} · ${r.t}${r.tag ? ' ' + r.tag : ''}: ${fmtN(r.v, 0)}/${fmtN(r.a, 0)} m³/h (${fmtPct(r.d)})`);
